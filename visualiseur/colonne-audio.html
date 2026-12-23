@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Colonne LED en direct</title>
-<meta name="claude:search" content="Visualiseur audio 3D d'une colonne de modules LED empilables de 16 par 16 pixels. On choisit l'audio de l'ordinateur, le micro ou un fichier, un preset et le nombre de modules, et la colonne réagit au son en direct sur un fond sombre.">
+<meta name="claude:search" content="Visualiseur audio 3D d'une colonne de modules LED empilables de 16 par 16 pixels. On choisit l'audio de l'ordinateur, le micro ou un fichier, un des neuf presets et le nombre de modules, on affiche ou cache un plexi sablé, et la colonne réagit au son en direct sur un fond sombre.">
 <style>
 :root{color-scheme:dark;--bg:#17120f;--ink:#f6efe4;--soft:#c3b5a5;--coral:#ff6b57;--line:#4a3c33}
 *{box-sizing:border-box;min-width:0}
@@ -41,6 +41,11 @@ input[type=range]{accent-color:var(--coral);width:120px;min-height:44px}
   </div>
   <div class="g" id="presets"></div>
   <label>Modules <input id="modules" type="range" min="1" max="4" value="4"></label>
+  <div class="g">
+    <button id="plexi" aria-pressed="false">Plexi sablé</button>
+    <label id="flouBloc" hidden>Diffusion <input id="flou" type="range" min="0.4" max="1.5" step="0.05" value="0.8"></label>
+    <button id="dos" aria-pressed="false">Voir le dos</button>
+  </div>
   <label>Sensibilité <input id="gain" type="range" min="0.3" max="3" step="0.1" value="1"></label>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -54,7 +59,7 @@ const COLS = 16, MAX = 4, ROWS = 16 * MAX;   // un module = 16 x 16 pixels
 let ctx, analyser, noeud, flux, lecteur, bins;
 let essai = 0;                               // annule une demande dépassée
 const bandes = new Float32Array(COLS);       // 16 niveaux de 0 à 1, un par colonne
-let basses = 0, crete = 0.25;
+let basses = 0, crete = 0.25, moyenne = 0.3, dernier = 0, temps = false;
 
 function couper() {
   essai++;
@@ -156,6 +161,11 @@ function analyser16(t, dt) {
     bandes[i] += (v - bandes[i]) * (1 - Math.exp(-dt * (v > bandes[i] ? 28 : 6)));
   }
   basses = (bandes[0] + bandes[1] + bandes[2] + bandes[3]) / 4;
+  // Temps fort : les basses dépassent nettement leur moyenne récente.
+  // 0,36 s minimum entre deux temps, donc moins de 3 par seconde.
+  temps = false;
+  if (basses > moyenne * 1.1 + 0.02 && t - dernier > 0.36) { temps = true; dernier = t; }
+  moyenne += (basses - moyenne) * (1 - Math.exp(-dt * 2.5));
 }
 
 /* ---------- 3. PRESETS : 16 bandes -> couleur de chaque pixel ---------- */
@@ -166,7 +176,9 @@ function pixel(x, y, h, s, l) {
   const i = (y * COLS + x) * 4;
   px[i] = c.r * 255; px[i + 1] = c.g * 255; px[i + 2] = c.b * 255; px[i + 3] = 255;
 }
-const histo = []; let avance = 0, onde = 0;
+const histo = []; let avance = 0, onde = 0, tour = 0, pas40 = 0, anneauVu = 0;
+const anneaux = [], gouttes = [], chaleur = new Float32Array(COLS * (ROWS + 1));
+const lueur = d => Math.max(0, 1 - d);        // 1 au centre, 0 à un pixel et plus
 const PRESETS = {
   Barres(h) {
     for (let x = 0; x < COLS; x++) for (let y = 0; y < h; y++) {
@@ -189,6 +201,80 @@ const PRESETS = {
       const v = Math.sin(x * 0.42 + onde) + Math.sin(y * 0.2 - onde * 1.3) + Math.sin((x + y) * 0.16 + onde * 0.7);
       pixel(x, y, 0.88 + v * 0.09, 0.95, 0.06 + 0.46 * bandes[x] * (0.5 + v / 6));
     }
+  },
+  Totem(h) {                                  // basses en bas, aigus en haut, symétrique
+    for (let y = 0; y < h; y++) {
+      const f = y / h * (COLS - 1), k = Math.floor(f), v = bandes[k] + (bandes[Math.min(15, k + 1)] - bandes[k]) * (f - k);
+      for (let x = 0; x < COLS; x++) {
+        const d = Math.abs(x - 7.5), plein = Math.max(0, Math.min(1, v * 8.5 - d + 0.5));
+        pixel(x, y, 0.47 + y / h * 0.38 + d * 0.008, 1, 0.52 * plein);
+      }
+    }
+  },
+  Ondes(h, t, dt) {                           // chaque temps fort lance un anneau
+    if (temps || (basses > 0.15 && t - anneauVu > 1.1)) { anneauVu = t; anneaux.push({ r: 0, x: 3 + Math.random() * 9, y: h * (0.15 + Math.random() * 0.7), h: Math.random() }); }
+    for (const a of anneaux) a.r += dt * 20;
+    while (anneaux.length && anneaux[0].r > h * 0.7) anneaux.shift();
+    for (let y = 0; y < h; y++) for (let x = 0; x < COLS; x++) {
+      let l = 0, teinte = 0.6;
+      for (const a of anneaux) {
+        const v = lueur(Math.abs(Math.hypot(x - a.x, y - a.y) - a.r) / 2.2) * Math.max(0, 1 - a.r / (h * 0.7));
+        if (v > l) { l = v; teinte = a.h; }
+      }
+      pixel(x, y, l > 0 ? teinte : 0.62, 0.95, 0.03 + bandes[x] * 0.05 + l * 0.55);
+    }
+  },
+  Feu(h, t, dt) {                             // la chaleur monte et refroidit
+    pas40 += dt * 45;
+    for (; pas40 >= 1; pas40--) {
+      for (let x = 0; x < COLS; x++) chaleur[x] = Math.min(1, 0.25 + bandes[x >> 1] * 0.95) * (0.6 + Math.random() * 0.4);
+      for (let y = h; y > 0; y--) for (let x = 0; x < COLS; x++) {
+        const g = chaleur[(y - 1) * COLS + Math.max(0, x - 1)], m = chaleur[(y - 1) * COLS + x], d = chaleur[(y - 1) * COLS + Math.min(15, x + 1)];
+        chaleur[y * COLS + x] = Math.max(0, (g + 2 * m + d) / 4 - Math.random() * (1.9 - basses) / h);
+      }
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < COLS; x++) {
+      const v = chaleur[(y + 1) * COLS + x];
+      pixel(x, y, 0.005 + v * v * 0.13, 1, Math.pow(v, 1.6) * 0.62);
+    }
+  },
+  Pluie(h, t, dt) {                           // chaque bande lâche ses gouttes
+    for (let x = 0; x < COLS; x++) if (Math.random() < bandes[x] * dt * 7) gouttes.push({ x, y: h + 2, v: 14 + bandes[x] * 26 });
+    for (const g of gouttes) g.y -= g.v * dt;
+    for (let i = gouttes.length - 1; i >= 0; i--) if (gouttes[i].y < -12) gouttes.splice(i, 1);
+    const l = new Float32Array(COLS * h);
+    for (const g of gouttes) for (let y = Math.max(0, Math.floor(g.y)); y < Math.min(h, g.y + 11); y++)
+      l[y * COLS + g.x] = Math.max(l[y * COLS + g.x], 1 - Math.max(0, y - g.y) / 11);
+    for (let y = 0; y < h; y++) for (let x = 0; x < COLS; x++) {
+      const v = l[y * COLS + x]; pixel(x, y, 0.5 + x / COLS * 0.16, 1 - v * v * 0.35, 0.02 + v * v * 0.6);
+    }
+  },
+  'Hélice'(h, t, dt) {                        // deux brins qui tournent avec les basses
+    tour += dt * (0.7 + basses * 3.2);
+    const aigus = (bandes[10] + bandes[11] + bandes[12] + bandes[13]) / 4;
+    for (let y = 0; y < h; y++) {
+      const a = y * 0.17 - tour, x1 = 7.5 + Math.sin(a) * 6.6, x2 = 7.5 - Math.sin(a) * 6.6, z = Math.cos(a);
+      const e = 1.3 + bandes[Math.floor(y / h * COLS)] * 2.2;
+      for (let x = 0; x < COLS; x++) {
+        const b1 = lueur(Math.abs(x - x1) / e) * (0.65 + 0.35 * z), b2 = lueur(Math.abs(x - x2) / e) * (0.65 - 0.35 * z);
+        const pont = y % 5 === 0 && x > Math.min(x1, x2) && x < Math.max(x1, x2) ? 0.08 + aigus * 0.4 : 0;
+        const v = Math.max(b1, b2, pont);
+        pixel(x, y, b1 >= b2 ? 0.03 : 0.52, v === pont ? 0.5 : 1, v * 0.56);
+      }
+    }
+  },
+  Lave(h, t, dt) {                            // des bulles molles, gonflées par le son
+    onde += dt * (0.16 + basses * 0.25);
+    for (let y = 0; y < h; y++) for (let x = 0; x < COLS; x++) {
+      let f = 0;
+      for (let i = 0; i < 6; i++) {
+        const bx = 7.5 + Math.sin(onde * (0.9 + i * 0.13) + i * 2.1) * 5, by = h * (0.5 + 0.48 * Math.sin(onde * (0.55 + i * 0.09) + i * 1.7));
+        const ray = 2.6 + bandes[i * 2] * 4.2;
+        f += ray * ray / ((x - bx) ** 2 + (y - by) ** 2 + 1);
+      }
+      const v = Math.max(0, Math.min(1, (f - 0.55) * 1.5));
+      pixel(x, y, 0.8 + y / h * 0.2 + v * 0.07, 1, 0.045 + v * 0.5);
+    }
   }
 };
 let preset = 'Barres';
@@ -205,32 +291,74 @@ rendu.setClearColor(0x17120f);
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
 scene.add(new THREE.HemisphereLight(0xffe9d2, 0x2a1c14, 1.3));
 const cle = new THREE.DirectionalLight(0xfff1df, 1.6); cle.position.set(-4, 8, 6); scene.add(cle);
+const contre = new THREE.DirectionalLight(0xffe6cf, 0.8); contre.position.set(3, 5, -7); scene.add(contre);
 const mat = (color, r = 0.8) => new THREE.MeshStandardMaterial({ color, roughness: r });
 const boite = (w, h, d, m, y) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.y = y; return o; };
 const T = 1.602, PIED = 0.4;
 const table = new THREE.Mesh(new THREE.CircleGeometry(7, 64), mat(0x3a2a20, 0.55)); table.rotation.x = -Math.PI / 2; scene.add(table);
 scene.add(boite(2, PIED, 2.1, mat(0xd9c7a8), PIED / 2));
+// Dos : 4 loquets tournants, 2 en haut et 2 à droite vu du dos, et 4 places pour ceux des voisins.
+const corail = mat(0xff6b57), creux = mat(0x9c9386), acier = mat(0xb9bdc3, 0.4), loquets = [];
+const B = T / 2, LOQUETS = [[-0.34, 0.661], [0.34, 0.661], [0.661, -0.26], [0.661, 0.26]];
+const PLACES = [[-0.34, -0.941], [0.34, -0.941], [-0.941, -0.26], [-0.941, 0.26]];
+const borne = v => Math.max(-B + 0.006, Math.min(B - 0.006, v));
+function rond(cx, cy, rayon) {                // disque coupé au bord du module
+  const f = new THREE.Shape(), n = 48;
+  for (let k = 0; k <= n; k++) { const a = k / n * Math.PI * 2, x = borne(cx + Math.cos(a) * rayon), y = borne(cy + Math.sin(a) * rayon); k ? f.lineTo(x, y) : f.moveTo(x, y); }
+  return new THREE.ShapeGeometry(f);
+}
+const secteur = new THREE.Shape();             // griffe de 150 degrés et moyeu, tournés vers +x
+const A = 75 * Math.PI / 180;
+secteur.moveTo(0.24 * Math.cos(A), -0.24 * Math.sin(A)); secteur.absarc(0, 0, 0.24, -A, A, false); secteur.absarc(0, 0, 0.115, A, Math.PI * 2 - A, false);
+const formeLoquet = new THREE.ExtrudeGeometry(secteur, { depth: 0.022, bevelEnabled: false, curveSegments: 24 });
+function dosDuModule(i) {
+  const d = new THREE.Group(); d.rotation.y = Math.PI; d.position.z = -0.181;
+  for (const [x, y] of [...LOQUETS, ...PLACES]) d.add(new THREE.Mesh(rond(x, y, 0.246), creux));
+  LOQUETS.forEach(([x, y], k) => {
+    const l = new THREE.Group(); l.position.set(x, y, 0.004); l.add(new THREE.Mesh(formeLoquet, corail));
+    const prise = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.05), corail); prise.position.set(0.16, 0, 0.045); l.add(prise);
+    const vis = new THREE.Mesh(new THREE.CircleGeometry(0.03, 20), acier); vis.position.z = 0.024; l.add(vis);
+    const ferme = k < 2 ? Math.PI / 2 : 0;     // vers le haut, ou vers la droite
+    l.rotation.z = ferme + Math.PI; d.add(l); loquets.push({ l, i, k, ferme });
+  });
+  return d;
+}
 const corps = [], verre = new THREE.DataTexture(px, COLS, ROWS); verre.colorSpace = THREE.NoColorSpace;
 for (let i = 0; i < MAX; i++) {
   const g = new THREE.Group();
   g.add(boite(T - 0.012, T - 0.012, 0.36, mat(0xf3efe6), 0));
-  for (const x of [-0.5, 0.5]) { const v = boite(0.22, 0.34, 0.05, mat(0xff6b57), -0.62); v.position.set(x, -0.62, -0.2); g.add(v); }
+  g.add(dosDuModule(i));
   g.position.y = PIED + T * (i + 0.5); scene.add(g); corps.push(g);
 }
-// Une seule façade, un shader : chaque case du quadrillage lit un pixel de la texture.
+// Une seule façade, un shader. Sans plexi : une case par LED. Avec : chaque point mélange les LED voisines.
 const facade = new THREE.Mesh(new THREE.PlaneGeometry(1.6, T * MAX), new THREE.ShaderMaterial({
-  uniforms: { led: { value: verre }, n: { value: MAX } },
+  uniforms: { led: { value: verre }, n: { value: MAX }, plexi: { value: 0 }, flou: { value: 0.8 } },
   vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `uniform sampler2D led;uniform float n;varying vec2 u;
-  void main(){ vec2 g=u*vec2(16.,16.*n); vec2 d=abs(fract(g)-.5);
-    vec3 col=texture2D(led,(floor(g)+.5)/vec2(16.,${ROWS}.)).rgb;
-    float bord=1.-smoothstep(.40,.47,max(d.x,d.y)), coeur=1.-smoothstep(0.,.62,length(d));
-    vec3 case_=vec3(.13,.12,.11)+col*(.65+.75*coeur);
-    gl_FragColor=vec4(mix(vec3(.42,.39,.35),case_,bord),1.); }` }));
+  fragmentShader: `uniform sampler2D led;uniform float n,plexi,flou;varying vec2 u;
+  vec3 lire(vec2 c){ c=clamp(c,vec2(0.),vec2(15.,16.*n-1.)); return texture2D(led,(c+.5)/vec2(16.,${ROWS}.)).rgb; }
+  void main(){ vec2 g=u*vec2(16.,16.*n), c=floor(g), d=abs(fract(g)-.5);
+    // Quadrillage discret : la case s'assombrit un peu vers son bord, sans ligne franche.
+    float bord=1.-smoothstep(.30,.50,max(d.x,d.y)), coeur=1.-smoothstep(0.,.62,length(d));
+    vec3 nu=vec3(.09,.085,.08)+lire(c)*(.72+.5*coeur)*mix(.62,1.,bord);
+    vec3 somme=vec3(0.); float poids=0.;
+    for(int j=-3;j<=3;j++) for(int i=-3;i<=3;i++){ vec2 k=c+vec2(float(i),float(j)), e=g-(k+.5);
+      float w=exp(-dot(e,e)/(2.*flou*flou)); somme+=lire(k)*w; poids+=w; }
+    float joint=smoothstep(0.,.10,min(fract(u.y*n),1.-fract(u.y*n))*16.);
+    vec3 depoli=(vec3(.13,.127,.122)+somme/poids*1.12)*mix(.55,1.,joint);
+    gl_FragColor=vec4(mix(nu,depoli,plexi),1.); }` }));
 facade.position.z = 0.183; scene.add(facade);
+// Plaques de plexi : une par module, 3 mm, juste devant les LED.
+const plaques = corps.map(g => { const p = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.594, 0.03), mat(0xd8dcdc, 0.35)); p.position.z = 0.196; p.visible = false; g.add(p); return p; });
+let plexi = false;
+$('plexi').onclick = () => {
+  plexi = !plexi; $('plexi').setAttribute('aria-pressed', plexi); $('flouBloc').hidden = !plexi;
+  plaques.forEach(p => p.visible = plexi); facade.material.uniforms.plexi.value = +plexi; facade.position.z = plexi ? 0.213 : 0.183;
+};
+$('flou').oninput = e => facade.material.uniforms.flou.value = +e.target.value;
 const halo = new THREE.PointLight(0xffffff, 0, 9); scene.add(halo);
 
-let nb = MAX, angle = -0.32, haut = 0.12, prise = null;
+let nb = MAX, angle = -0.32, haut = 0.12, prise = null, vise = null;
+$('dos').onclick = () => { const face = Math.cos(vise ?? angle) > 0; vise = face ? Math.PI - 0.32 : -0.32; };
 function empiler() {
   nb = +$('modules').value;
   corps.forEach((g, i) => g.visible = i < nb);
@@ -239,7 +367,7 @@ function empiler() {
 }
 $('modules').oninput = empiler; empiler();
 const cv = $('scene');
-cv.onpointerdown = e => { prise = [e.clientX, e.clientY, angle, haut]; cv.setPointerCapture(e.pointerId); };
+cv.onpointerdown = e => { vise = null; prise = [e.clientX, e.clientY, angle, haut]; cv.setPointerCapture(e.pointerId); };
 cv.onpointermove = e => { if (prise) { angle = prise[2] - (e.clientX - prise[0]) * 0.008; haut = Math.max(-0.02, Math.min(1.1, prise[3] + (e.clientY - prise[1]) * 0.006)); } };
 cv.onpointerup = cv.onpointercancel = () => prise = null;
 
@@ -257,6 +385,13 @@ function image(ms) {
   analyser16(ms / 1000, dt);
   PRESETS[preset](16 * nb, ms / 1000, dt);
   verre.needsUpdate = true;
+  if (vise !== null) { angle += (vise - angle) * (1 - Math.exp(-dt * 6)); if (Math.abs(vise - angle) < 0.002) vise = null; }
+  $('dos').setAttribute('aria-pressed', Math.cos(vise ?? angle) < 0);
+  // Un loquet se ferme quand il a un voisin : ici, le module du dessus.
+  for (const q of loquets) {
+    const cible = q.ferme + (q.k < 2 && q.i < nb - 1 ? 0 : Math.PI);
+    q.l.rotation.z += (cible - q.l.rotation.z) * (1 - Math.exp(-dt * 7));
+  }
   let r = 0, v = 0, b = 0; const total = COLS * 16 * nb;
   for (let i = 0; i < total * 4; i += 4) { r += px[i]; v += px[i + 1]; b += px[i + 2]; }
   halo.color.setRGB(r / total / 255, v / total / 255, b / total / 255);
