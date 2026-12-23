@@ -31,6 +31,10 @@ Ouvrir `visualiseur/colonne-audio.html` dans Chrome ou Edge, avec une connexion 
 
 Onze presets : Barres, Flux, Plasma, Totem, Ondes, Feu, Pluie, Hélice, Lave, Ambiance et Strobe. Le bouton « Plexi sablé » simule une plaque diffusante devant les LED.
 
+## Voir les pièces
+
+Ouvrir `visualiseur/pieces.html`, avec une connexion internet. On y choisit, isole ou masque chaque pièce de l'attache et du plexi. La vue Imprimante pose les pièces sur le plateau d'une Elegoo Neptune 3 Pro (225 × 225 × 280 mm) pour juger de leur taille.
+
 ## Imprimer l'essai du loquet
 
 Fichiers dans `stl/attache-loquet`, en PETG, sans supports, avec une vis M3 × 8 à tête fraisée.
@@ -62,7 +66,7 @@ Faire vérifier l'électricité par une personne qualifiée avant tout usage en 
 
 ## Dossiers
 
-- `visualiseur` : la colonne 3D dans le navigateur
+- `visualiseur` : la colonne 3D et les pièces, dans le navigateur
 - `modele-3d/module` : colonne complète, socle et module ouvert
 - `modele-3d/attache-loquet` : le loquet, sur quatre modules
 - `modele-3d/plexi-amovible` : cadre à aimants et plaque de plexi

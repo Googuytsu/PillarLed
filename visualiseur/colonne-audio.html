@@ -21,6 +21,7 @@ button[aria-pressed=true]{background:var(--coral);border-color:var(--coral);colo
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffd2c9;outline-offset:2px}
 label{display:flex;gap:10px;align-items:center;color:var(--soft)}
 input[type=range]{accent-color:var(--coral);width:120px;min-height:44px}
+#versPieces{position:absolute;right:20px;top:16px;color:#ffb3a7;padding:8px 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -28,6 +29,7 @@ input[type=range]{accent-color:var(--coral);width:120px;min-height:44px}
 <div class="stage">
   <canvas id="scene" aria-label="Colonne de modules LED en 3D, à faire tourner"></canvas>
   <h1>Colonne LED en direct</h1>
+  <a id="versPieces" href="pieces.html">Voir les pièces</a>
   <p id="etat" role="status">Démo silencieuse. Choisis une source de son.</p>
 </div>
 <div class="panel">
