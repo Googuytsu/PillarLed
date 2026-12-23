@@ -1,0 +1,9 @@
+partdown 2
+assembly "Baguette et rondelles" {
+  use b = part("baguette.part")
+  use r = part("rondelle.part", copies: 2)
+  frame pose = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint j_b = fixed(pose, b.pose, same_way: true)
+  joint j_r1 = fixed(b.r_a, r[0].base, same_way: true)
+  joint j_r2 = fixed(b.r_b, r[1].base, same_way: true)
+}

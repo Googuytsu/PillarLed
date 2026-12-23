@@ -1,0 +1,65 @@
+partdown 2
+part "Pied" {
+  material "PETG"
+  color "#d3ccbd"
+  made by print(walls: 4, infill: 25)
+  param largeur: length = 200 in 190..215 "Largeur"
+  param profondeur: length = 210 in 200..215 "Profondeur"
+  param jeu: length = 0.25 in 0.1..0.5 "Jeu de glissière"
+  // Le dos du pied, repère du jack et du fusible.
+  let dos = 18 + profondeur / 2
+  let g = 11 + jeu
+  let profil = formula(u, is: polygon([[u - g, 30], [u + g, 30], [u + g, 32], [u + g - 4, 36], [u + g - 4, 36.3], [u - g + 4, 36.3], [u - g + 4, 36], [u - g, 32]]))
+
+  sketch plan on xy { contour = rect(largeur, profondeur, center: [0, 18], corner: 30) }
+  socle = extrude(plan, 40)
+  arete = chamfer(edges(socle.top, socle.sides), 10)
+  creux = shell(open: socle.bottom, wall: 3, except: [[socle.top, 4]])
+
+  // Fourreaux des deux verrous du premier module.
+  sketch fourreaux_plan on xy(37) { f = rect(28.5, 13, center: [-50, 33.2]) + rect(28.5, 13, center: [50, 33.2]) }
+  fourreaux = extrude(fourreaux_plan, 31, down: true)
+  sketch voies_plan on xy(41) { a = profil(-50)
+    b = profil(50) }
+  voies = cut(voies_plan, depth: 40)
+
+  // Prise femelle qui alimente la colonne, et deux aimants posés par l'intérieur.
+  sketch prise_plan on xy(41) { trou = rect(26.4, 6.4, center: [0, 20]) }
+  prise = cut(prise_plan, depth: 10)
+  sketch aimants_plan on xy(39.4) { deux = circle(d: 8.3, center: [-62, 20]) + circle(d: 8.3, center: [62, 20]) }
+  aimants = cut(aimants_plan, depth: 10)
+
+  // Plots de vis de la semelle.
+  sketch plots_plan on xy(4.2) { p = repeat(circle(d: 9), at: [[-92, -30], [92, -30], [-92, 66], [92, 66]]) }
+  plots = extrude(plots_plan, 28)
+  // Les plots montent jusqu'au plafond, pour s'imprimer sans support.
+  sketch renforts_plan on xy(30) {
+    d = circle(d: 9, center: [92, -30]) & rect(9, 9, center: [88.3, -30])
+    e = circle(d: 9, center: [92, 66]) & rect(9, 9, center: [88.3, 66])
+    tout = d + e + mirror(d, across: y) + mirror(e, across: y)
+  }
+  renforts = extrude(renforts_plan, 7)
+  avant_trous = hole(plots.start, at: [[-92, 30], [92, 30], [-92, -66], [92, -66]], d: 2.5, depth: 12)
+
+  // why: ces nervures descendent jusqu'aux barres d'acier et les bloquent à plat.
+  sketch nervures_plan on xy(37.5) {
+    n = rect(2.4, 44, center: [-30, -50]) + rect(2.4, 44, center: [30, -50]) + rect(2.4, 44, center: [-72, 86]) + rect(2.4, 44, center: [72, 86])
+  }
+  nervures = extrude(nervures_plan, 23, down: true)
+
+  // Arrière : alimentation 24 V et fusible. Côté droit : trou du micro.
+  sketch arriere_plan on xz(5 - dos) { jack = circle(d: 11.4, center: [0, 21])
+    fusible = circle(d: 12.8, center: [40, 21]) }
+  arriere = cut(arriere_plan, depth: 10)
+  sketch micro_plan on yz(102) { m = circle(d: 2.5, center: [9, 21]) }
+  micro = cut(micro_plan, depth: 10)
+
+  frame print_bed = place(socle.top, at: [0, 60])
+  frame dessus = place(origin: [0, 0, 40], z: [0, 0, 1])
+  frame prise_f = place(origin: [0, 20, 41.1], z: [0, 0, 1], x: [1, 0, 0])
+  frame aim_a = place(origin: [-62, 20, 36.4], z: [0, 0, 1])
+  frame aim_b = place(origin: [62, 20, 36.4], z: [0, 0, 1])
+  frame jack = place(origin: [0, dos, 21], z: [0, 1, 0], x: [1, 0, 0])
+  frame fusible = place(origin: [40, dos, 21], z: [0, 1, 0], x: [1, 0, 0])
+  frame micro_f = place(origin: [97, 9, 21], z: [1, 0, 0], x: [0, 0, 1])
+}

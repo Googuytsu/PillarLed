@@ -1,0 +1,20 @@
+partdown 2
+part "C Papillon, module du bas" {
+  material "PETG"
+  color "#efeae0"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+
+  // Morceau du dos d'un module, pour essayer l'attache seule.
+  sketch plan on xz(12) { carre = rect(60, 40, center: [0, -20], corner: 0) }
+  bloc = extrude(plan, 24)
+  // Demi-empreinte : identique sur les quatre côtés d'un module.
+  sketch empreinte_plan on xz(36) { e = polygon([[-4, 1], [4, 1], [4, -3], [10, -9], [10, -13], [-10, -13], [-10, -9], [-4, -3]]) }
+  empreinte = cut(empreinte_plan, depth: 8.2)
+  // Repère de la solution.
+  sketch lettre_plan on xz(36) { t = text("C", height: 8, font: bold, at: [0, -32], align: center) }
+  lettre = cut(lettre_plan, depth: 0.8)
+
+  frame print_bed = place(bloc.start, at: [0, -20])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

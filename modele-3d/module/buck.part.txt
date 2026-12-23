@@ -1,0 +1,18 @@
+partdown 2
+part "Convertisseur 24 V vers 5 V" {
+  // rough: format mini-buck 3 A courant, 22 x 17 mm.
+  material "FR-4" (density: 0.00185 g/mm3)
+  mass 4 g
+  color "#1d5c46"
+  bought
+  designation "Convertisseur abaisseur 24 V vers 5 V, 3 A"
+  sketch carte on xy { c = rect(22, 17, corner: 0.5) }
+  plaquette = extrude(carte, 1.2)
+  sketch self_plan on xy(1.1) { s = rect(7, 7, center: [4, 1], corner: 1) }
+  bobine = extrude(self_plan, 3.1)
+  sketch ci_plan on xy(1.1) { s = rect(5, 4, center: [-5, 1]) }
+  circuit = extrude(ci_plan, 1.6)
+  color bobine "#8a8f98"
+  color circuit "#2b2b2e"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

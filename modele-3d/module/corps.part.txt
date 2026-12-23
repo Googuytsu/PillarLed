@@ -1,0 +1,113 @@
+partdown 2
+part "Corps du module" {
+  material "PETG"
+  color "#e4dfd3"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+
+  param paroi: length = 3 in 2.4..4 "Épaisseur des parois"
+  param fond: length = 2.4 in 1.6..4 "Épaisseur derrière les LED"
+  param jeu_prise: length = 0.4 in 0.2..0.8 "Jeu autour des prises"
+  let c = 80.1
+  let nez_l = 26 + jeu_prise
+  let nez_h = 6 + jeu_prise
+
+  sketch plan on xz(-9.4) { carre = rect(160.2, 160.2, center: [0, c]) }
+  bac = extrude(plan, 24.2, down: true)
+  // Creux de l'électronique ; les quatre coins restent pleins pour les vis du couvercle.
+  sketch creux_plan on xz(-9.4 - fond) {
+    carre = rect(160.2 - 2 * paroi, 160.2 - 2 * paroi, center: [0, c])
+    coins = rect(12, 12, center: [-75.1, c - 75.1]) + rect(12, 12, center: [75.1, c - 75.1]) + rect(12, 12, center: [-75.1, c + 75.1]) + rect(12, 12, center: [75.1, c + 75.1])
+    vide = carre - coins
+  }
+  creux = cut(creux_plan, depth: 40)
+
+  // Renforts qui portent les prises et les aimants.
+  sketch renfort_plan on xz(-9.4 - fond + 0.6) {
+    bas = rect(38, 7.9, center: [0, 3.95])
+    gauche = rect(7.9, 38, center: [-76.15, c])
+    haut = rect(38, 4.9, center: [0, 157.75])
+    droite = rect(4.9, 38, center: [77.65, c])
+    a1 = rect(13, 4.2, center: [-62, 2.1]) + rect(13, 4.2, center: [62, 2.1])
+    a2 = rect(13, 4.2, center: [-62, 158.1]) + rect(13, 4.2, center: [62, 158.1])
+    a3 = rect(4.2, 13, center: [-78, c - 62]) + rect(4.2, 13, center: [-78, c + 62])
+    a4 = rect(4.2, 13, center: [78, c - 62]) + rect(4.2, 13, center: [78, c + 62])
+  }
+  renforts = extrude(renfort_plan, 15.2, down: true)
+
+  // Clés biseautées en haut et à droite : elles centrent le voisin et portent la prise femelle.
+  sketch cle_haut_plan on xy(160.2) { cle = rect(33, 13, center: [0, 20]) }
+  cle_haut = extrude(cle_haut_plan, 1.5, draft: 45 deg)
+  sketch cle_droite_plan on yz(80.1) { cle = rect(13, 33, center: [20, c]) }
+  cle_droite = extrude(cle_droite_plan, 1.5, draft: 45 deg)
+  // Creux de clé en bas et à gauche : la prise mâle y est en retrait, broches protégées.
+  sketch creux_bas_plan on bac.bottom { cle = rect(33.9, 13.9, center: [0, -20]) }
+  creux_bas = cut(creux_bas_plan, depth: 1.9, draft: 45 deg)
+  sketch creux_gauche_plan on bac.left { cle = rect(13.9, 33.9, center: [-20, c]) }
+  creux_gauche = cut(creux_gauche_plan, depth: 1.9, draft: 45 deg)
+
+  // Passages des quatre prises.
+  sketch prise_bas_plan on xy(12) { trou = rect(nez_l, nez_h, center: [0, 20]) }
+  prise_bas = cut(prise_bas_plan, depth: 14)
+  sketch prise_haut_plan on xy(164) { trou = rect(nez_l, nez_h, center: [0, 20]) }
+  prise_haut = cut(prise_haut_plan, depth: 14)
+  sketch prise_gauche_plan on yz(-68) { trou = rect(nez_h, nez_l, center: [20, c]) }
+  prise_gauche = cut(prise_gauche_plan, depth: 14)
+  sketch prise_droite_plan on yz(84) { trou = rect(nez_h, nez_l, center: [20, c]) }
+  prise_droite = cut(prise_droite_plan, depth: 14)
+
+  // why: les aimants se posent par l'intérieur ; 0,6 mm de matière les empêche de sortir vers l'extérieur.
+  sketch aimants_bas_plan on xy(4.2) { deux = circle(d: 8.3, center: [-62, 20]) + circle(d: 8.3, center: [62, 20]) }
+  aimants_bas = cut(aimants_bas_plan, depth: 3.6)
+  sketch aimants_haut_plan on xy(159.6) { deux = circle(d: 8.3, center: [-62, 20]) + circle(d: 8.3, center: [62, 20]) }
+  aimants_haut = cut(aimants_haut_plan, depth: 3.8)
+  sketch aimants_gauche_plan on yz(-75.9) { deux = circle(d: 8.3, center: [20, c - 62]) + circle(d: 8.3, center: [20, c + 62]) }
+  aimants_gauche = cut(aimants_gauche_plan, depth: 3.6)
+  sketch aimants_droite_plan on yz(79.5) { deux = circle(d: 8.3, center: [20, c - 62]) + circle(d: 8.3, center: [20, c + 62]) }
+  aimants_droite = cut(aimants_droite_plan, depth: 3.8)
+
+  // Encoches du bord arrière, où passent les glissières du couvercle.
+  sketch encoches_plan on xz(-26.6) {
+    v = rect(29.2, 10, center: [-50, 2]) + rect(29.2, 10, center: [50, 2]) + rect(29.2, 10, center: [-50, 158.2]) + rect(29.2, 10, center: [50, 158.2])
+    h = rect(10, 29.2, center: [-78.1, 100]) + rect(10, 29.2, center: [78.1, 100])
+    tout = v + h
+  }
+  encoches = cut(encoches_plan, depth: 12)
+
+  // Fenêtres pour les fils et les soudures au dos du panneau LED.
+  sketch fenetres_plan on xz(-9.4) {
+    centre = rect(62, 26, center: [0, c], corner: 4)
+    entree = rect(34, 16, center: [-52, 28], corner: 4)
+    sortie = rect(34, 16, center: [52, 132], corner: 4)
+    tout = centre + entree + sortie
+  }
+  fenetres = cut(fenetres_plan, depth: fond)
+
+  // Cadres bas qui calent le microcontrôleur et le convertisseur.
+  sketch cales_plan on xz(-9.4 - fond + 0.6) {
+    c3 = rect(25.6, 21, center: [-32, 119]) - rect(23, 18.4, center: [-32, 119]) - rect(12, 30, center: [-32, 119]) - rect(40, 11, center: [-32, 119])
+    buck = rect(25.6, 20.2, center: [14, 119]) - rect(23, 17.6, center: [14, 119]) - rect(12, 30, center: [14, 119])
+    tout = c3 + buck
+  }
+  cales = extrude(cales_plan, 3, down: true)
+
+  avant_trous = hole(bac.back, at: [[-74.6, c - 74.6], [74.6, c - 74.6], [-74.6, c + 74.6], [74.6, c + 74.6]], d: 2.5, depth: 14)
+
+  frame print_bed = place(bac.front, at: [0, 45])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame male_bas = place(origin: [0, 20, 1.9], z: [0, 0, -1], x: [1, 0, 0])
+  frame male_gauche = place(origin: [-78.2, 20, c], z: [-1, 0, 0], x: [0, 0, 1])
+  frame femelle_haut = place(origin: [0, 20, 161.3], z: [0, 0, 1], x: [1, 0, 0])
+  frame femelle_droite = place(origin: [81.2, 20, c], z: [1, 0, 0], x: [0, 0, 1])
+  frame aim_a = place(origin: [-62, 20, 0.6], z: [0, 0, 1])
+  frame aim_b = place(origin: [62, 20, 0.6], z: [0, 0, 1])
+  frame aim_c = place(origin: [-62, 20, 156.6], z: [0, 0, 1])
+  frame aim_d = place(origin: [62, 20, 156.6], z: [0, 0, 1])
+  frame aim_e = place(origin: [-79.5, 20, c - 62], z: [1, 0, 0])
+  frame aim_f = place(origin: [-79.5, 20, c + 62], z: [1, 0, 0])
+  frame aim_g = place(origin: [76.5, 20, c - 62], z: [1, 0, 0])
+  frame aim_h = place(origin: [76.5, 20, c + 62], z: [1, 0, 0])
+  frame puce = place(origin: [-32, 9.4 + fond, 119], z: [0, 1, 0], x: [1, 0, 0])
+  frame alim = place(origin: [14, 9.4 + fond, 119], z: [0, 1, 0], x: [1, 0, 0])
+  frame protection = place(origin: [48, 9.4 + fond, 108], z: [0, 1, 0], x: [1, 0, 0])
+}

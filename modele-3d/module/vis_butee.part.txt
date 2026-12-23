@@ -1,0 +1,12 @@
+partdown 2
+part "Vis de butée M3 x 5" {
+  material "304 stainless"
+  color "#b9bdc4"
+  bought
+  designation "ISO 7380 M3 x 5"
+  sketch demi on xz { profil = polygon([[0, 1.65], [1.8, 1.65], [2.75, 0.6], [2.75, 0], [1.3, 0], [1.3, -5], [0, -5]]) }
+  corps = revolve(demi, axis: y)
+  sketch empreinte_plan on xy(1.65) { h = ngon(6, across: 2) }
+  empreinte = cut(empreinte_plan, depth: 1)
+  frame assise = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

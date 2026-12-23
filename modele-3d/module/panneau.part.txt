@@ -1,0 +1,17 @@
+partdown 2
+part "Panneau LED 16x16 WS2812B" {
+  // rough: panneau souple standard, 160 x 160 mm, pas de 10 mm ; les fils et soudures au dos varient selon le vendeur.
+  material "FR-4 flex" (density: 0.0019 g/mm3)
+  mass 75 g
+  color "#e9e6df"
+  bought
+  designation "WS2812B 16x16 souple, 160 x 160 mm, 5 V"
+  sketch film on xz(-9) { film = rect(160, 160, center: [0, 80.1]) }
+  circuit = extrude(film, 0.4, down: true)
+  sketch puces on xz(-9.1) {
+    une = rect(5, 5)
+    toutes = repeat(une, at: grid(center: [0, 80.1], count: [16, 16], step: [10, 10]))
+  }
+  leds = extrude(puces, 1.7)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

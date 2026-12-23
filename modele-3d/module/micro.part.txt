@@ -1,0 +1,14 @@
+partdown 2
+part "Micro INMP441" {
+  material "FR-4" (density: 0.00185 g/mm3)
+  mass 1 g
+  color "#3a2f6b"
+  bought
+  designation "Micro numérique I2S INMP441, carte ronde 14 mm"
+  sketch carte on xy { c = circle(d: 14) - circle(d: 1) }
+  plaquette = extrude(carte, 1.2, down: true)
+  sketch capsule_plan on xy(-1.1) { m = rect(4.7, 3.8) }
+  capsule = extrude(capsule_plan, 1.1, down: true)
+  color capsule "#d9a441"
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

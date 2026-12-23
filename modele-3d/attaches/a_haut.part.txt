@@ -1,0 +1,24 @@
+partdown 2
+part "A Aimants, module du haut" {
+  material "PETG"
+  color "#efeae0"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  param d: length = 10 in 8..12 "Diamètre des aimants"
+  // Morceau du dos d'un module, pour essayer l'attache seule.
+  sketch plan on xz(12) { carre = rect(60, 40, center: [0, 20], corner: 0) }
+  bloc = extrude(plan, 24)
+  // Fentes ouvertes au dos : l'aimant glisse dedans, 0,8 mm au-dessus de la face.
+  sketch fentes_plan on xz(36) { f = rect(d + 0.4, 3.3, center: [-10, 0.8 + 1.65]) + rect(d + 0.4, 3.3, center: [10, 0.8 + 1.65]) }
+  fentes = cut(fentes_plan, depth: 17)
+  // Creux de centrage, 0,25 mm plus larges que les plots.
+  sketch creux_haut_a on xy(3.4) { c = circle(d: 5.9, center: [-23, -24]) }
+  sketch creux_bas_a on xy(-0.01) { c = circle(d: 7.5, center: [-23, -24]) }
+  creux_a = cut(loft: [creux_bas_a, creux_haut_a])
+  sketch creux_haut_b on xy(3.4) { c = circle(d: 5.9, center: [23, -24]) }
+  sketch creux_bas_b on xy(-0.01) { c = circle(d: 7.5, center: [23, -24]) }
+  creux_b = cut(loft: [creux_bas_b, creux_haut_b])
+
+  frame print_bed = place(bloc.start, at: [0, 20])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

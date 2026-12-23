@@ -1,0 +1,16 @@
+partdown 2
+part "B Verrou coulissant" {
+  material "PETG"
+  color "#ff6b4a"
+  made by print(walls: 5, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  param long: length = 40 in 30..62 "Longueur"
+  let g = 10.9
+  sketch profil on xy { queue = polygon([[-g, -30.25], [g, -30.25], [g, -32], [g - 4, -36], [-g + 4, -36], [-g, -32]]) }
+  coulisseau = extrude(profil, long)
+  // Prise pour le pouce.
+  sketch prise_plan on xz(35.5) { pouce = rect(12, 12, center: [0, long - 8]) }
+  prise = extrude(prise_plan, 4.5, draft: 12 deg)
+  frame print_bed = place(coulisseau.back, at: [0, long / 2])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

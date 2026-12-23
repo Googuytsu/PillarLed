@@ -1,0 +1,996 @@
+{
+ "title": "Build it",
+ "about": "Acheter, imprimer, câbler, monter",
+ "show": "build",
+ "format": "3.0",
+ "buy": [
+  {
+   "name": "Bloc d'alimentation 24 V, 3 à 5 A, marqué CE",
+   "count": 1,
+   "note": "Prise 5,5 × 2,1 mm, plus au centre. Protégé contre les courts-circuits."
+  },
+  {
+   "name": "Filament {material}, blanc cassé",
+   "parts": [
+    "corps.part",
+    "couvercle.part",
+    "baguette.part"
+   ],
+   "note": "Environ {grams as mass}, pour : {parts}. Prévoyez 10 % de plus.",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "Filament {material}, blanc translucide",
+   "parts": [
+    "facade.part"
+   ],
+   "note": "Environ {grams as mass}, pour : {parts}. Prévoyez 10 % de plus.",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "Filament {material}, beige",
+   "parts": [
+    "pied.part",
+    "semelle.part"
+   ],
+   "note": "Environ {grams as mass}, pour : {parts}. Prévoyez 10 % de plus.",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "Filament {material}, corail",
+   "parts": [
+    "verrou.part"
+   ],
+   "note": "Environ {grams as mass}, pour : {parts}. Prévoyez 10 % de plus.",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "Borne Wago 221-415, 5 fils",
+   "count": 10,
+   "note": "Deux par module."
+  },
+  {
+   "name": "Borne Wago 221-413, 3 fils",
+   "count": 2,
+   "note": "Pour le pied."
+  },
+  {
+   "name": "Condensateur 1000 µF, 10 V ou plus",
+   "count": 5,
+   "note": "Diamètre 10 mm au plus, posé couché."
+  },
+  {
+   "name": "Résistance 330 Ω, 1/4 W",
+   "count": 5
+  },
+  {
+   "name": "Résistance 1 kΩ, 1/4 W",
+   "count": 21
+  },
+  {
+   "name": "Fil souple 0,75 mm², rouge et noir",
+   "count": 1,
+   "note": "Environ 10 m de chaque, pour le 24 V et le 5 V des LED."
+  },
+  {
+   "name": "Fil souple 0,14 mm², plusieurs couleurs",
+   "count": 1,
+   "note": "Pour les données et le micro."
+  },
+  {
+   "name": "Gaine thermorétractable assortie",
+   "count": 1
+  },
+  {
+   "name": "Époxy 5 minutes",
+   "count": 1
+  },
+  {
+   "name": "Silicone neutre transparent",
+   "count": 1,
+   "note": "Neutre, pas acétique : l'odeur de vinaigre attaque le cuivre."
+  },
+  {
+   "name": "Ruban double face fin, 10 mm",
+   "count": 1
+  },
+  {
+   "name": "Mousse double face isolante",
+   "count": 1
+  },
+  {
+   "name": "74AHCT125, boîtier DIP",
+   "count": 5,
+   "note": "Seulement si les LED clignotent."
+  }
+ ],
+ "tools": [
+  "Fer à souder et étain",
+  "Multimètre",
+  "Clé hexagonale 2 mm",
+  "Pince à dénuder",
+  "Pied à coulisse",
+  "Feutre",
+  "Imprimante 3D, plateau de 220 × 220 mm au moins"
+ ],
+ "inputs": [
+  "0.2 mm <= corps.jeu_prise <= 0.8 mm",
+  "0.1 mm <= couvercle.jeu <= 0.5 mm"
+ ],
+ "before": [
+  {
+   "title": "Commencez par un pied et deux modules",
+   "note": "Les quantités listées comptent cinq modules : quatre dans la colonne, un montré ouvert.\nValidez deux modules avant d'acheter le reste."
+  },
+  {
+   "title": "Mesurez les prises achetées",
+   "note": "Le modèle suppose un nez de 26 × 6 mm et des ailes de 30 × 8 mm.\nCes cotes changent selon le vendeur.\nAjustez le corps et le pied avant d'imprimer.\nLes contacts doivent tenir 2 A chacun."
+  },
+  {
+   "title": "Choisissez un convertisseur avec marge",
+   "note": "Entrée 36 V au moins : brancher du 24 V peut créer une pointe.\nSortie 5 V fixe, 2 A en continu en boîtier fermé.\nLa limite de 2 A du programme ne remplace pas une coupure thermique : ce modèle n'en a pas encore.\nTestez à l'air libre, sous surveillance."
+  },
+  {
+   "title": "Marquez le pôle nord des aimants",
+   "note": "Empilez-les tous : ils s'orientent seuls.\nMarquez au feutre la même face de chacun."
+  },
+  {
+   "title": "Essayez un verrou avant tout imprimer",
+   "note": "Imprimez un couvercle et un verrou.\nIl doit glisser à la main sans flotter.\nSinon, changez « Jeu de glissière » dans le couvercle et dans le pied."
+  }
+ ],
+ "steps": [
+  {
+   "title": "Collez les aimants du pied",
+   "note": "Posez le pied à l'envers.\nTournez tous les pôles marqués N vers le dessus du pied.\nUne goutte d'époxy par aimant, puis laissez prendre.\nGardez ces aimants loin des enfants : en avaler deux est une urgence.",
+   "moves": [
+    {
+     "on": "socle.pied",
+     "up": "-z"
+    },
+    {
+     "add": "socle.aimants",
+     "on": "socle.pied",
+     "from": "-z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Collez la prise femelle du pied",
+   "note": "Contacts plats vers l'extérieur, nez dans la fente.\nÉpoxy sur les ailes seulement, jamais sur les contacts.",
+   "moves": [
+    {
+     "add": "socle.prise",
+     "on": "socle.pied",
+     "from": "-z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Vissez l'embase et le porte-fusible",
+   "note": "Serrez les écrous par l'intérieur.\nMettez le fusible T 3,15 A.",
+   "moves": [
+    {
+     "add": "socle.jack",
+     "on": "socle.pied",
+     "from": "+y",
+     "by": "screw",
+     "with": "hand"
+    },
+    {
+     "add": "socle.fusible",
+     "on": "socle.pied",
+     "from": "+y",
+     "by": "screw",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Collez le micro contre son trou",
+   "note": "L'orifice de la capsule face au trou du pied.\nColle sur le bord de la carte, jamais dans l'orifice.\nSoudez ses fils avant de le coller.",
+   "moves": [
+    {
+     "add": "socle.micro",
+     "on": "socle.pied",
+     "from": "-z",
+     "slide": [
+      -12,
+      0,
+      0
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Posez le lest et les cartes",
+   "note": "Les deux barres dans leurs cadres.\nLa carte ESP32 dans sa cale.\nLe convertisseur sur un carré de mousse double face.",
+   "moves": [
+    {
+     "add": "socle.lest",
+     "on": "socle.semelle",
+     "from": "+z"
+    },
+    {
+     "add": "socle.maitre",
+     "on": "socle.semelle",
+     "from": "+z"
+    },
+    {
+     "add": "socle.buck",
+     "on": "socle.semelle",
+     "from": "+z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Câblez le 24 V du pied",
+   "note": "Embase + → fusible → borne Wago rouge.\nEmbase – → borne Wago noire.\nDe chaque borne : un fil vers la prise, un vers l'entrée du convertisseur.\nPrise : contacts 1 et 5 = +24 V, 2 et 4 = masse, 3 = données.\nIsolez chaque soudure avec de la gaine.",
+   "do": {
+    "tool": "soldering_iron",
+    "does": "nothing",
+    "on": "socle.prise"
+   }
+  },
+  {
+   "title": "Réglez puis câblez le 5 V",
+   "note": "Branchez le 24 V, sortie du convertisseur en l'air.\nMesurez entre 4,9 et 5,1 V avant d'aller plus loin.\nCoupez, puis reliez la sortie à VIN et GND de l'ESP32.\nJamais le câble USB et le 24 V en même temps."
+  },
+  {
+   "title": "Câblez le micro et la ligne de données",
+   "note": "Micro : VDD → 3V3, GND et L/R → GND, SCK → 26, WS → 25, SD → 33.\nContact 3 de la prise → résistance 1 kΩ → GPIO 27."
+  },
+  {
+   "title": "Fermez le pied",
+   "note": "Aucun fil pincé sous les barres.\nQuatre vis M3, sans forcer : elles taillent leur filet dans le plastique.\nCollez les quatre patins.",
+   "moves": [
+    {
+     "add": "socle.semelle",
+     "on": "socle.pied",
+     "from": "-z"
+    },
+    {
+     "add": "socle.vis",
+     "on": "socle.semelle",
+     "from": "-z",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "socle.patins",
+     "on": "socle.semelle",
+     "from": "-z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Collez les huit aimants du module",
+   "note": "En haut et à droite, vu de face : N vers l'extérieur.\nEn bas et à gauche : S vers l'extérieur.\nPrésentez chaque aimant à celui du pied avant de coller : le bas doit être attiré.",
+   "moves": [
+    {
+     "on": "m1.corps",
+     "up": "+y"
+    },
+    {
+     "add": [
+      "m1.aimants[0]",
+      "m1.aimants[1]"
+     ],
+     "on": "m1.corps",
+     "from": "+y",
+     "slide": [
+      0,
+      0,
+      10
+     ],
+     "glue": true
+    },
+    {
+     "add": [
+      "m1.aimants[2]",
+      "m1.aimants[3]"
+     ],
+     "on": "m1.corps",
+     "from": "+y",
+     "slide": [
+      0,
+      0,
+      -10
+     ],
+     "glue": true
+    },
+    {
+     "add": [
+      "m1.aimants[4]",
+      "m1.aimants[5]"
+     ],
+     "on": "m1.corps",
+     "from": "+y",
+     "slide": [
+      10,
+      0,
+      0
+     ],
+     "glue": true
+    },
+    {
+     "add": [
+      "m1.aimants[6]",
+      "m1.aimants[7]"
+     ],
+     "on": "m1.corps",
+     "from": "+y",
+     "slide": [
+      -10,
+      0,
+      0
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Préparez les fils des quatre prises",
+   "note": "Sur chaque prise, avant de la coller :\nreliez 1 et 5, puis un fil rouge ;\nreliez 2 et 4, puis un fil noir ;\nun fil fin de couleur sur le contact 3.\nGaine sur chaque soudure."
+  },
+  {
+   "title": "Collez les quatre prises",
+   "note": "Mâles à ressort en bas et à gauche.\nFemelles plates en haut et à droite.\nÉpoxy sur les ailes, pas sur les contacts.",
+   "moves": [
+    {
+     "add": "m1.males[0]",
+     "on": "m1.corps",
+     "from": "+y",
+     "slide": [
+      0,
+      0,
+      14
+     ],
+     "glue": true
+    },
+    {
+     "add": "m1.males[1]",
+     "on": "m1.corps",
+     "from": "+y",
+     "slide": [
+      14,
+      0,
+      0
+     ],
+     "glue": true
+    },
+    {
+     "add": "m1.femelles[0]",
+     "on": "m1.corps",
+     "from": "+y",
+     "slide": [
+      0,
+      0,
+      -14
+     ],
+     "glue": true
+    },
+    {
+     "add": "m1.femelles[1]",
+     "on": "m1.corps",
+     "from": "+y",
+     "slide": [
+      -14,
+      0,
+      0
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Programmez l'ESP32-C3 par USB",
+   "note": "Avant de le monter : le port devient difficile d'accès.\nPrévoyez la mise à jour par WiFi.\nLimitez les LED à 2 A dans le programme, par exemple avec FastLED.\nSans cette limite, un blanc plein dépasse le convertisseur et le module peut surchauffer.\nLimitez aussi les flashs à 3 par seconde.",
+   "do": {
+    "tool": "laptop",
+    "on": "m1.corps"
+   }
+  },
+  {
+   "title": "Fixez les cartes dans le corps",
+   "note": "Mousse double face sous chaque carte.\nLe fusible réarmable reste libre d'un côté : il chauffe quand il coupe.",
+   "moves": [
+    {
+     "add": [
+      "m1.c3",
+      "m1.buck",
+      "m1.ptc"
+     ],
+     "on": "m1.corps",
+     "from": "+y",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Reliez les prises aux bornes Wago",
+   "note": "Les 4 fils rouges et un vers le fusible dans une borne à 5.\nLes 4 fils noirs et un vers l'entrée – du convertisseur dans l'autre.\nCollez les deux bornes au fond du corps.\nTirez sur chaque fil pour vérifier.",
+   "wires": [
+    {
+     "color": [
+      "red"
+     ],
+     "d": 1.6,
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      "m1.males[0]",
+      -7,
+      0,
+      -10.4
+     ],
+     "to": [
+      -20,
+      14,
+      90
+     ]
+    },
+    {
+     "color": [
+      "black"
+     ],
+     "d": 1.6,
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      "m1.males[0]",
+      7,
+      0,
+      -10.4
+     ],
+     "to": [
+      20,
+      14,
+      90
+     ]
+    },
+    {
+     "color": [
+      "red"
+     ],
+     "d": 1.6,
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      "m1.males[1]",
+      -7,
+      0,
+      -10.4
+     ],
+     "to": [
+      -22,
+      14,
+      92
+     ]
+    },
+    {
+     "color": [
+      "black"
+     ],
+     "d": 1.6,
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      "m1.males[1]",
+      7,
+      0,
+      -10.4
+     ],
+     "to": [
+      18,
+      14,
+      92
+     ]
+    },
+    {
+     "color": [
+      "red"
+     ],
+     "d": 1.6,
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      "m1.femelles[0]",
+      -7,
+      0,
+      -10.4
+     ],
+     "to": [
+      -18,
+      14,
+      94
+     ]
+    },
+    {
+     "color": [
+      "black"
+     ],
+     "d": 1.6,
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      "m1.femelles[0]",
+      7,
+      0,
+      -10.4
+     ],
+     "to": [
+      22,
+      14,
+      94
+     ]
+    },
+    {
+     "color": [
+      "red"
+     ],
+     "d": 1.6,
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      "m1.femelles[1]",
+      -7,
+      0,
+      -10.4
+     ],
+     "to": [
+      -16,
+      14,
+      92
+     ]
+    },
+    {
+     "color": [
+      "black"
+     ],
+     "d": 1.6,
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      "m1.femelles[1]",
+      7,
+      0,
+      -10.4
+     ],
+     "to": [
+      24,
+      14,
+      92
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Câblez l'alimentation du module",
+   "note": "Borne rouge → fusible réarmable → entrée + du convertisseur.\nBorne noire → entrée –.\nMettez le 24 V et vérifiez 5 V en sortie, puis coupez.\nSortie 5 V → broches 5V et G de l'ESP32-C3.",
+   "wires": [
+    {
+     "color": [
+      "red"
+     ],
+     "d": 1.6,
+     "ends": [
+      "plug",
+      "solder"
+     ],
+     "from": [
+      -18,
+      14,
+      90
+     ],
+     "to": [
+      "m1.ptc",
+      4,
+      0,
+      3
+     ]
+    },
+    {
+     "color": [
+      "red"
+     ],
+     "d": 1.6,
+     "ends": [
+      "solder",
+      "solder"
+     ],
+     "from": [
+      "m1.ptc",
+      -4,
+      0,
+      3
+     ],
+     "to": [
+      "m1.buck",
+      -9,
+      -6,
+      1.2
+     ]
+    },
+    {
+     "color": [
+      "black"
+     ],
+     "d": 1.6,
+     "ends": [
+      "plug",
+      "solder"
+     ],
+     "from": [
+      20,
+      14,
+      92
+     ],
+     "to": [
+      "m1.buck",
+      -9,
+      6,
+      1.2
+     ]
+    },
+    {
+     "color": [
+      "red"
+     ],
+     "d": 1.2,
+     "ends": [
+      "solder",
+      "solder"
+     ],
+     "from": [
+      "m1.buck",
+      9,
+      -6,
+      1.2
+     ],
+     "to": [
+      "m1.c3",
+      8.9,
+      -7.6,
+      1.2
+     ]
+    },
+    {
+     "color": [
+      "black"
+     ],
+     "d": 1.2,
+     "ends": [
+      "solder",
+      "solder"
+     ],
+     "from": [
+      "m1.buck",
+      9,
+      6,
+      1.2
+     ],
+     "to": [
+      "m1.c3",
+      6.3,
+      -7.6,
+      1.2
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Câblez les quatre lignes de données",
+   "note": "Une résistance de 1 kΩ sur chaque fil.\nBas → GPIO 0, haut → GPIO 1.\nGauche → GPIO 3, droite → GPIO 5.\nC'est par là que chaque module trouve ses voisins.",
+   "wires": [
+    {
+     "color": [
+      "blue"
+     ],
+     "d": 1,
+     "ends": [
+      "solder",
+      "solder"
+     ],
+     "from": [
+      "m1.males[0]",
+      0,
+      0,
+      -10.4
+     ],
+     "to": [
+      "m1.c3",
+      -8.9,
+      7.6,
+      1.2
+     ]
+    },
+    {
+     "color": [
+      "green"
+     ],
+     "d": 1,
+     "ends": [
+      "solder",
+      "solder"
+     ],
+     "from": [
+      "m1.femelles[0]",
+      0,
+      0,
+      -10.4
+     ],
+     "to": [
+      "m1.c3",
+      -6.4,
+      7.6,
+      1.2
+     ]
+    },
+    {
+     "color": [
+      "yellow"
+     ],
+     "d": 1,
+     "ends": [
+      "solder",
+      "solder"
+     ],
+     "from": [
+      "m1.males[1]",
+      0,
+      0,
+      -10.4
+     ],
+     "to": [
+      "m1.c3",
+      -3.8,
+      7.6,
+      1.2
+     ]
+    },
+    {
+     "color": [
+      "white"
+     ],
+     "d": 1,
+     "ends": [
+      "solder",
+      "solder"
+     ],
+     "from": [
+      "m1.femelles[1]",
+      0,
+      0,
+      -10.4
+     ],
+     "to": [
+      "m1.c3",
+      -1.3,
+      7.6,
+      1.2
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Collez le panneau LED sur le corps",
+   "note": "Repérez DIN, l'entrée des données : flèches vers l'avant de la chaîne.\nFaites passer les fils du panneau par les fenêtres.\nRuban double face fin sur toute la face, sans pli.\nLes LED regardent vers l'extérieur.",
+   "moves": [
+    {
+     "on": "m1.corps",
+     "up": "-y"
+    },
+    {
+     "add": "m1.panneau",
+     "on": "m1.corps",
+     "from": "-y",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Reliez le panneau et testez",
+   "note": "Convertisseur 5 V et masse → fils d'alimentation du panneau.\nCondensateur 1000 µF entre 5 V et masse : bande grise côté masse.\nGPIO 4 → résistance 330 Ω → DIN.\nMettez le 24 V : les 256 LED doivent s'allumer, faibles et stables.\nSi elles clignotent, ajoutez un 74AHCT125 sur la ligne DIN."
+  },
+  {
+   "title": "Collez la façade diffusante",
+   "note": "Un filet mince de silicone neutre sur quelques cloisons.\nUne LED par case, puis pressez sous des livres.\nLaissez sécher le temps indiqué sur le tube.",
+   "moves": [
+    {
+     "add": "m1.facade",
+     "on": "m1.panneau",
+     "from": "-y",
+     "glue": true
+    }
+   ],
+   "do": {
+    "tool": "weights",
+    "on": "m1.facade"
+   }
+  },
+  {
+   "title": "Glissez les verrous dans le couvercle",
+   "note": "Deux par le bas, un par la gauche.\nIls doivent coulisser sans forcer.\nVissez les vis de butée par l'intérieur : elles dépassent dans la rainure et retiennent le verrou.",
+   "moves": [
+    {
+     "on": "m1.corps",
+     "up": "+y"
+    },
+    {
+     "add": [
+      "m1.verrous[0]",
+      "m1.verrous[1]"
+     ],
+     "on": "m1.couvercle",
+     "from": "-z"
+    },
+    {
+     "add": "m1.verrous[2]",
+     "on": "m1.couvercle",
+     "from": "-x"
+    },
+    {
+     "add": "m1.butees",
+     "on": "m1.couvercle",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Fermez le module",
+   "note": "Aucun fil sous les glissières.\nQuatre vis M3, juste au contact.",
+   "moves": [
+    {
+     "add": "m1.couvercle",
+     "on": "m1.corps",
+     "from": "+y"
+    },
+    {
+     "add": "m1.vis",
+     "on": "m1.couvercle",
+     "from": "+y",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Refaites les autres modules",
+   "note": "Même ordre pour chacun.\nTestez chaque module seul sur le pied avant de l'empiler."
+  },
+  {
+   "title": "Verrouillez le premier module au pied",
+   "note": "Débranchez le 24 V avant d'ajouter ou de retirer un module.\nVerrous levés, posez le module droit.\nPoussez les deux verrous vers le bas, jusqu'à la butée.",
+   "moves": [
+    {
+     "add": "m1.corps",
+     "on": "socle.pied",
+     "from": "+z"
+    },
+    {
+     "on": "socle.pied",
+     "up": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Empilez les autres modules",
+   "note": "Quatre modules au plus sur ce pied, en colonne seulement.\nLes verrous ne retiennent pas vers le haut : ne soulevez jamais la colonne par un module.\nVerrouillez chacun avant de poser le suivant.\nPosez la colonne sur un sol plat, à l'écart du passage : elle est haute et peut basculer.\nPour la déplacer, démontez-la ou portez-la par le pied.",
+   "moves": [
+    {
+     "add": "m2",
+     "on": "m1.corps",
+     "from": "+z"
+    },
+    {
+     "add": "m3",
+     "on": "m2.corps",
+     "from": "+z"
+    },
+    {
+     "add": "m4",
+     "on": "m3.corps",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Posez les baguettes",
+   "note": "Collez deux rondelles d'acier au dos de chaque baguette.\nLes aimants les tiennent.\nElles couvrent les contacts sous tension : une sur chaque côté libre.",
+   "moves": [
+    {
+     "add": "fin_g1",
+     "on": "m1.corps",
+     "from": "-x"
+    },
+    {
+     "add": "fin_g2",
+     "on": "m2.corps",
+     "from": "-x"
+    },
+    {
+     "add": "fin_g3",
+     "on": "m3.corps",
+     "from": "-x"
+    },
+    {
+     "add": "fin_g4",
+     "on": "m4.corps",
+     "from": "-x"
+    },
+    {
+     "add": "fin_d1",
+     "on": "m1.corps",
+     "from": "+x"
+    },
+    {
+     "add": "fin_d2",
+     "on": "m2.corps",
+     "from": "+x"
+    },
+    {
+     "add": "fin_d3",
+     "on": "m3.corps",
+     "from": "+x"
+    },
+    {
+     "add": "fin_d4",
+     "on": "m4.corps",
+     "from": "+x"
+    },
+    {
+     "add": "fin_haut",
+     "on": "m4.corps",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Gardez le cinquième module à part",
+   "note": "Il est montré ouvert pour voir l'ordre des couches : façade, panneau, corps, couvercle.\nMontez-le comme les autres : il sert de rechange.",
+   "moves": [
+    {
+     "add": "ouvert",
+     "on": "socle.semelle",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Mettez sous tension",
+   "note": "Branchez le bloc 24 V en dernier.\nTouchez les prises et les dos après dix minutes : tièdes, pas brûlants.\nSi ça chauffe ou sent le chaud, débranchez et cherchez la cause."
+  }
+ ]
+}

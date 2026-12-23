@@ -1,0 +1,24 @@
+partdown 2
+part "C Clé papillon" {
+  material "PETG"
+  color "#ff6b4a"
+  made by print(walls: 5, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  param jeu: length = 0.2 in 0.05..0.4 "Jeu autour de la clé"
+  param serrage: length = 0.1 in 0..0.3 "Serrage des nervures"
+  // La forme retient les deux modules dans toutes les directions du dos.
+  sketch profil on xz(28) { p = offset(polygon([[-4, -3], [-10, -9], [-10, -13], [10, -13], [10, -9], [4, -3], [4, 3], [10, 9], [10, 13], [-10, 13], [-10, 9], [-4, 3]]), -jeu) }
+  corps = extrude(profil, 8)
+  // Nervures : elles forcent un peu pour que la clé ne tombe pas.
+  sketch nervures_plan on xz(28.8) {
+    n = repeat(rect(1.2, 2, center: [0, 0]), at: [[-6, 12 + serrage], [6, 12 + serrage], [-6, -12 - serrage], [6, -12 - serrage]])
+  }
+  nervures = extrude(nervures_plan, 7.2)
+  // Languette pour tirer la clé.
+  sketch languette_plan on xz(35.5) { l = rect(5, 18, corner: 2) }
+  languette = extrude(languette_plan, 6.5)
+  sketch prise_plan on yz(0) { trou = circle(d: 3, center: [-39, 0]) }
+  prise = cut(prise_plan)
+  frame print_bed = place(corps.start, at: [0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

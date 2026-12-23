@@ -1,0 +1,32 @@
+{
+ "v": 1,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T23:24:41Z"
+ },
+ "title": "Modules LED empilables",
+ "units": "metric",
+ "couldInjure": true,
+ "suggest": [
+  {
+   "title": "Try it",
+   "about": "La colonne s'anime avec la musique"
+  },
+  {
+   "title": "Build it",
+   "about": "Acheter, imprimer, câbler, monter"
+  },
+  {
+   "title": "Test tipping",
+   "about": "Poussée avant que la colonne bascule"
+  },
+  {
+   "title": "Compare walls",
+   "about": "Colonne ou écran : pixels, watts, prix"
+  },
+  {
+   "title": "Simulate fit",
+   "about": "Le verrou glisse-t-il après impression ?"
+  }
+ ]
+}

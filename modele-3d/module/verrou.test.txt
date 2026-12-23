@@ -1,0 +1,48 @@
+{
+ "title": "Poussée en haut",
+ "format": "3.146",
+ "target": 2,
+ "body": "m1.verrous[0]",
+ "inputs": [
+  "m4.corps.zmax - socle.pied.zmax"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=dwt6l542166136261;axis=z;parts=33ng9,1,0 3eva2,5,0 3qfcp,5,1 4ufu1,24,0 6kelu,15,1 9wr9r,5,0 edbag,1,0 eqo5k,4,0 hwdyx,9,0 j7syx,18,0 kmc5c,2,0 m8nla,42,0 mtrky,1,0 mzuct,6,0 n16vn,14,0 nmrze,1,1 o7t9i,5,0 or7li,11,0 owqjx,1,0 r713i,5,1 tffub,1,0 xflb6,5,0 zogd5,10,0;3qfcp:contact=-10.9,10.9,-10.9,10.9 30.3,40,30.3,33.6 0,60,28,60;6kelu:contact=-10.9,10.9,-2.8,2.8 30.3,40,30.3,31.8 0,60,41.9,47.4;nmrze:contact=-10.9,10.9,-10.9,10.9 30.3,40,30.3,40 0,60,0,28;r713i:contact=-10.9,10.9,-10.9,10.9 30.3,40,30.3,36 0,60,28,60;nmrze:material=PETG;m4.corps.zmax - socle.pied.zmax=642.3;#=t5n78l",
+  "touches": "0=1;0:nmrze=1;1=1;1:3qfcp=0.81;1:r713i=1",
+  "strength": "formed=",
+  "answer": "source=dwt6l542166136261;axis=z;solid=561482090;strength=744738050;up=[0,0,1];asked=2028755151;seconds=7",
+  "edges": "r56onb=z 1~28 0~60 near max0:14.6 min0:12.8|rainure concave [0,1,0] from [-1.8,30.25,12.8] to [1.8,32.45,14.6] 0t7z-m3x4-157-qfww-@okyb;14cv34q=x 0~0 -10.9~10.9 middle min0:5.15 max1:-5.15,y 33~33 30.25~36 middle min:30.25 max:36,z 668~668 60~60 near min:60 min:60|prise flat [0.98,0.21,0] from [5.15,36,48] to [6,40,60] 0t7z-lpm3-90-@x93x|prise flat [-0.98,0.21,0] from [-6,36,48] to [-5.15,40,60] 0t7z-lpm3-90-@s8c6"
+ },
+ "partBox": [
+  [-10.9,30.25,0],
+  [10.9,40,60]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "seconds": 2,
+ "clamps": [
+  {
+   "name": "Socle",
+   "faces": [
+    "coulisseau flat [0.71,0.71,0] from [6.9,32,0] to [10.9,36,60] 0t7z-lpm3-141-@hvve",
+    "coulisseau flat [-0.71,0.71,0] from [-10.9,32,0] to [-6.9,36,60] 0t7z-lpm3-141-@waks",
+    "coulisseau flat [0,1,0] from [-6.9,36,0] to [6.9,36,60] 0t7z-lpm3-83-@vizt",
+    "coulisseau flat [0,-1,0] from [-10.9,30.25,1] to [10.9,30.25,60] 0t7z-lpm3-91-@hq3s"
+   ],
+   "between": {
+    "z": [1,28]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "Demi-poussée",
+   "faces": [
+    "coulisseau flat [0,0,1] from [-10.9,30.25,60] to [10.9,36,60] 0t7z-lpm3-87-@g5xn"
+   ],
+   "through": [0,33,668],
+   "newtons": [0,2.5,0]
+  }
+ ]
+}

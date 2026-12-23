@@ -1,0 +1,1 @@
+{"name": "Elegoo Neptune 3 Pro", "bed": [225, 225, 280]}

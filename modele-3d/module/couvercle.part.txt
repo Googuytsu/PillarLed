@@ -1,0 +1,68 @@
+partdown 2
+part "Couvercle à glissières" {
+  material "PETG"
+  color "#e4dfd3"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+
+  param jeu: length = 0.25 in 0.1..0.5 "Jeu de glissière"
+  let c = 80.1
+  let g = 11 + jeu
+  // Profil en queue d'aronde : large au fond, étroit vers le dos.
+  let profil = formula(u, is: polygon([[u - g, 30], [u + g, 30], [u + g, 32], [u + g - 4, 36], [u + g - 4, 40], [u - g + 4, 40], [u - g + 4, 36], [u - g, 32]]))
+  let profil_h = formula(v, is: polygon([[30, v - g], [32, v - g], [36, v - g + 4], [40, v - g + 4], [40, v + g - 4], [36, v + g - 4], [32, v + g], [30, v + g]]))
+
+  sketch plan on xz(-33.6) { carre = rect(160.2, 160.2, center: [0, c]) }
+  plaque = extrude(plan, 2.4, down: true)
+  // Logements des verrous : trois verrous, trois réceptions.
+  sketch logements_plan on xz(-26.8) {
+    bas = rect(28.5, 66, center: [-50, 33]) + rect(28.5, 66, center: [50, 33])
+    haut = rect(28.5, 33, center: [-50, 143.7]) + rect(28.5, 33, center: [50, 143.7])
+    gauche = rect(66, 28.5, center: [-47.1, 100])
+    droite = rect(33, 28.5, center: [63.6, 100])
+    tout = bas + haut + gauche + droite
+  }
+  logements = extrude(logements_plan, 7.4, down: true)
+
+  sketch voie_bas_plan on xy(63) { a = profil(-50)
+    b = profil(50) }
+  voie_bas = cut(voie_bas_plan, depth: 64)
+  sketch voie_haut_plan on xy(161) { a = profil(-50)
+    b = profil(50) }
+  voie_haut = cut(voie_haut_plan, depth: 31.5)
+  sketch voie_gauche_plan on yz(-17.1) { a = profil_h(100) }
+  voie_gauche = cut(voie_gauche_plan, depth: 64)
+  sketch voie_droite_plan on yz(81) { a = profil_h(100) }
+  voie_droite = cut(voie_droite_plan, depth: 31.5)
+
+  // why: la vis de butée dépasse dans la rainure du verrou, qui ne peut donc pas tomber.
+  sketch butees_plan on xz(-26) { trois = circle(d: 2.6, center: [-50, 16.6]) + circle(d: 2.6, center: [50, 16.6]) + circle(d: 2.6, center: [-63.5, 100]) }
+  butees = cut(butees_plan, depth: 5)
+
+  vis = hole(plaque.back, at: [[-74.6, c - 74.6], [74.6, c - 74.6], [-74.6, c + 74.6], [74.6, c + 74.6]], d: 3.4, countersink_d: 6.4)
+
+  // Aération, en barres d'égaliseur.
+  sketch aeration_plan on xz(-33) {
+    b1 = slot(from: [-24, 14], to: [-24, 44], width: 4)
+    b2 = slot(from: [-12, 14], to: [-12, 66], width: 4)
+    b3 = slot(from: [0, 14], to: [0, 54], width: 4)
+    b4 = slot(from: [12, 14], to: [12, 76], width: 4)
+    b5 = slot(from: [24, 14], to: [24, 36], width: 4)
+    h1 = slot(from: [-24, 126], to: [-24, 146], width: 4)
+    h2 = slot(from: [-12, 126], to: [-12, 146], width: 4)
+    h3 = slot(from: [0, 126], to: [0, 146], width: 4)
+    h4 = slot(from: [12, 126], to: [12, 146], width: 4)
+    h5 = slot(from: [24, 126], to: [24, 146], width: 4)
+  }
+  aeration = cut(aeration_plan, depth: 5)
+
+  frame print_bed = place(plaque.back, at: [0, c + 25])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame guide_a = place(origin: [-50, 0, 2], z: [0, 0, 1], x: [1, 0, 0])
+  frame guide_b = place(origin: [50, 0, 2], z: [0, 0, 1], x: [1, 0, 0])
+  frame guide_c = place(origin: [-78.1, 0, 100], z: [1, 0, 0], x: [0, 0, -1])
+  frame butee_a = place(origin: [-50, 26.8, 16.6], z: [0, -1, 0], x: [1, 0, 0])
+  frame butee_b = place(origin: [50, 26.8, 16.6], z: [0, -1, 0], x: [1, 0, 0])
+  frame butee_c = place(origin: [-63.5, 26.8, 100], z: [0, -1, 0], x: [1, 0, 0])
+  frame tetes = axis(vis, at: plaque.back)
+}

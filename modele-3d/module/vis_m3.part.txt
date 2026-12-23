@@ -1,0 +1,13 @@
+partdown 2
+part "Vis M3 fraisée" {
+  material "304 stainless"
+  color "#b9bdc4"
+  bought
+  designation "ISO 10642 M3 x {long}"
+  param long: length = 10 in 6..16 "Longueur"
+  sketch demi on xz { profil = polygon([[0, 0], [3, 0], [1.5, -1.5], [1.25, -1.5], [1.25, -long], [0, -long]]) }
+  corps = revolve(demi, axis: y)
+  sketch empreinte_plan on xy { h = ngon(6, across: 2) }
+  empreinte = cut(empreinte_plan, depth: 1)
+  frame tete = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

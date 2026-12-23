@@ -1,0 +1,24 @@
+{
+ "v": 1,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T23:38:00Z"
+ },
+ "title": "Attaches comparées",
+ "units": "metric",
+ "couldInjure": true,
+ "suggest": [
+  {
+   "title": "Try it",
+   "about": "Assembler et séparer deux modules"
+  },
+  {
+   "title": "Build it",
+   "about": "Imprimer les trois essais"
+  },
+  {
+   "title": "Test pull",
+   "about": "La clé papillon tient-elle ?"
+  }
+ ]
+}

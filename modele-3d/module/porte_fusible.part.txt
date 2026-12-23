@@ -1,0 +1,15 @@
+partdown 2
+part "Porte-fusible principal" {
+  material "ABS"
+  mass 9 g
+  color "#2b2b2e"
+  bought
+  designation "Porte-fusible de façade 5 x 20 mm, avec fusible T 3,15 A"
+  sketch bride_plan on xy { b = circle(d: 15) }
+  bride = extrude(bride_plan, 3)
+  sketch corps_plan on xy { b = circle(d: 12.3) }
+  corps = extrude(corps_plan, 32, down: true)
+  sketch fente_plan on bride.top { f = rect(9, 1.6) }
+  fente = cut(fente_plan, depth: 1.2)
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

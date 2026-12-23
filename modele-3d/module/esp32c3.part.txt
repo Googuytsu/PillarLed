@@ -1,0 +1,20 @@
+partdown 2
+part "ESP32-C3 SuperMini" {
+  material "FR-4" (density: 0.00185 g/mm3)
+  mass 3 g
+  color "#1f2a44"
+  bought
+  designation "ESP32-C3 SuperMini"
+  sketch carte on xy { c = rect(22.5, 18, corner: 1) - repeat(circle(d: 1), at: row(from: [-8.9, 7.6], to: [8.9, 7.6], count: 8)) - repeat(circle(d: 1), at: row(from: [-8.9, -7.6], to: [8.9, -7.6], count: 8)) }
+  plaquette = extrude(carte, 1.2)
+  sketch usb_plan on xy(1.1) { u = rect(7.3, 9, center: [-8.6, 0]) }
+  usb = extrude(usb_plan, 3.3)
+  sketch puce_plan on xy(1.1) { p = rect(5, 5, center: [1, 0]) }
+  puce = extrude(puce_plan, 1)
+  sketch antenne_plan on xy(1.1) { a = rect(2, 6, center: [9, 0]) }
+  antenne = extrude(antenne_plan, 0.9)
+  color usb "#c9ccd1"
+  color puce "#2b2b2e"
+  color antenne "#d8523c"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

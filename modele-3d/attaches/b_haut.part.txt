@@ -1,0 +1,18 @@
+partdown 2
+part "B Verrou, module du haut" {
+  material "PETG"
+  color "#efeae0"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  param jeu: length = 0.25 in 0.1..0.5 "Jeu de glissière"
+  let g = 11 + jeu
+  // Morceau du dos d'un module, pour essayer l'attache seule.
+  sketch plan on xz(12) { carre = rect(60, 40, center: [0, 20], corner: 0) }
+  bloc = extrude(plan, 24)
+  // Glissière en queue d'aronde : large au fond, étroite au dos.
+  sketch voie_plan on xy(41) { v = polygon([[-g, -30], [g, -30], [g, -32], [g - 4, -36], [g - 4, -37], [-g + 4, -37], [-g + 4, -36], [-g, -32]]) }
+  voie = cut(voie_plan, depth: 42)
+
+  frame print_bed = place(bloc.start, at: [0, 20])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

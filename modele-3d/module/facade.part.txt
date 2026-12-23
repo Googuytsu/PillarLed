@@ -1,0 +1,31 @@
+partdown 2
+part "Façade diffusante" {
+  material "PETG"
+  color "#f3efe6"
+  made by print
+  or made by print(process: "SLA"), material "Standard resin" (density: 0.00118 g/mm3)
+
+  param cote: length = 160.2 in 160..162 "Côté du module"
+  param peau: length = 0.8 in 0.4..1.6 "Épaisseur du diffuseur"
+  param prof: length = 9 in 6..20 "Profondeur de la grille"
+  let c = cote / 2
+
+  sketch contour on xz { carre = rect(cote, cote, center: [0, c]) }
+  // Bloc plein : le diffuseur et la grille s'impriment en une pièce, face avant sur le plateau.
+  bloc = extrude(contour, prof, down: true)
+  // Une case par LED, pour que chaque pixel reste net.
+  sketch cases on bloc.back {
+    une = rect(8.6, 8.6)
+    toutes = repeat(une, at: grid(center: [0, c], count: [16, 16], step: [10, 10]))
+  }
+  alveoles = cut(cases, depth: prof - peau)
+  // Traits fins entre les pixels : la trame reste lisible même éteinte. Ils tombent en face des cloisons.
+  sketch traits_plan on bloc.front {
+    v = repeat(rect(0.5, cote + 2), at: row(from: [-70, c], to: [70, c], count: 15))
+    h = repeat(rect(cote + 2, 0.5), at: row(from: [0, c - 70], to: [0, c + 70], count: 15))
+    tout = v + h
+  }
+  traits = cut(traits_plan, depth: 0.3)
+  frame print_bed = place(bloc.front, at: [5, c + 5])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

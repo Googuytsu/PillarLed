@@ -1,0 +1,23 @@
+partdown 2
+part "A Aimants, module du bas" {
+  material "PETG"
+  color "#efeae0"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  param d: length = 10 in 8..12 "Diamètre des aimants"
+  // Morceau du dos d'un module, pour essayer l'attache seule.
+  sketch plan on xz(12) { carre = rect(60, 40, center: [0, -20], corner: 0) }
+  bloc = extrude(plan, 24)
+  // Fentes ouvertes au dos : l'aimant glisse dedans, 0,8 mm sous la face.
+  sketch fentes_plan on xz(36) { f = rect(d + 0.4, 3.3, center: [-10, -0.8 - 1.65]) + rect(d + 0.4, 3.3, center: [10, -0.8 - 1.65]) }
+  fentes = cut(fentes_plan, depth: 17)
+  // Plots de centrage : les aimants tirent bien, mais glissent facilement.
+  sketch plots_plan on xy { p = circle(d: 7, center: [-23, -24]) + circle(d: 7, center: [23, -24]) }
+  plots = extrude(plots_plan, 3, draft: 15 deg)
+  // Repère de la solution.
+  sketch lettre_plan on xz(36) { t = text("A", height: 8, font: bold, at: [0, -32], align: center) }
+  lettre = cut(lettre_plan, depth: 0.8)
+
+  frame print_bed = place(bloc.start, at: [0, -20])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,20 @@
+partdown 2
+part "Prise pogo magnétique mâle" {
+  // rough: cotes type d'une prise 5 contacts ; mesurer la prise achetée puis ajuster le corps du module.
+  material "Nylon" (density: 0.0014 g/mm3)
+  mass 3 g
+  color "#2b2b2e"
+  bought
+  designation "Pogo magnétique 5 contacts mâle, 2 A min par contact"
+  sketch nez_plan on xy { nez = rect(26, 6, corner: 1) }
+  nez = extrude(nez_plan, 6, down: true)
+  sketch ailes_plan on xy(-6) { ailes = rect(30, 8, corner: 1) }
+  ailes = extrude(ailes_plan, 1.5, down: true)
+  // Broches à ressort dessinées comprimées, telles qu'en contact ; libres, elles sortent d'environ 1,5 mm.
+  sketch broches_plan on xy(-0.1) { b = repeat(circle(d: 1.6), at: row(from: [-7, 0], to: [7, 0], count: 5)) }
+  broches = extrude(broches_plan, 1.1)
+  sketch queues_plan on xy(-7.4) { q = repeat(circle(d: 1), at: row(from: [-7, 0], to: [7, 0], count: 5)) }
+  queues = extrude(queues_plan, 3, down: true)
+  color broches "#d9a441"
+  frame avant = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

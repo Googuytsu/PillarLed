@@ -1,0 +1,22 @@
+partdown 2
+part "ESP32 maître" {
+  // rough: carte DevKit 30 broches, environ 52 x 28 mm selon le vendeur.
+  material "FR-4" (density: 0.00185 g/mm3)
+  mass 10 g
+  color "#23272f"
+  bought
+  designation "ESP32 DevKit 30 broches (WROOM-32)"
+  sketch broches_plan on xy { b = rect(38, 2.5, center: [-2, 12.3]) + rect(38, 2.5, center: [-2, -12.3]) }
+  broches = extrude(broches_plan, 8)
+  sketch carte on xy(8) { c = rect(52, 28, corner: 2) }
+  plaquette = extrude(carte, 1.6)
+  sketch module_plan on xy(9.5) { m = rect(25.5, 18, center: [12, 0]) }
+  module = extrude(module_plan, 0.9)
+  sketch capot_plan on xy(10.3) { m = rect(17.6, 16, center: [9, 0]) }
+  capot = extrude(capot_plan, 2.4)
+  sketch usb_plan on xy(9.5) { u = rect(6, 8, center: [-23.5, 0]) }
+  usb = extrude(usb_plan, 2.8)
+  color capot "#c9ccd1"
+  color usb "#c9ccd1"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

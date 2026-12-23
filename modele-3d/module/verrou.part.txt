@@ -1,0 +1,26 @@
+partdown 2
+part "Verrou coulissant" {
+  material "PETG"
+  color "#ff6b4a"
+  made by print(walls: 5, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  param long: length = 60 in 50..62 "Longueur"
+  param course: length = 30 in 20..30 "Course"
+  let g = 10.9
+
+  sketch profil on xy { queue = polygon([[-g, 30.25], [g, 30.25], [g, 32], [g - 4, 36], [-g + 4, 36], [-g, 32]]) }
+  coulisseau = extrude(profil, long)
+  // Entrée adoucie pour trouver la glissière du voisin.
+  entree = chamfer(edges(coulisseau.bottom, coulisseau.side(queue.edge[1]) + coulisseau.side(queue.edge[5]) + coulisseau.front), 1)
+  // Rainure de la vis de butée : elle fixe la course.
+  sketch rainure_plan on coulisseau.front { fente = slot(from: [0, 14.6], to: [0, 14.6 + course], width: 3.6) }
+  rainure = cut(rainure_plan, depth: 2.2)
+  // Prise pour le pouce.
+  sketch prise_plan on coulisseau.back { pouce = rect(12, 12, center: [0, long - 6]) }
+  prise = extrude(prise_plan, 4, draft: 12 deg)
+  sketch stries_plan on prise.end { s = repeat(rect(14, 1), at: [[0, long - 9], [0, long - 6], [0, long - 3]]) }
+  stries = cut(stries_plan, depth: 0.8)
+  frame print_bed = place(coulisseau.front, at: [6, 30])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

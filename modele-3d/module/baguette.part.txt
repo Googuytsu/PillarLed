@@ -1,0 +1,20 @@
+partdown 2
+part "Baguette de finition" {
+  material "PETG"
+  color "#e4dfd3"
+  made by print
+  or made by laser, material "Birch plywood" (density: 0.00065 g/mm3), warning "Sans le creux central, elle ne couvre pas les prises femelles."
+  param long: length = 160.2 in 160..162 "Longueur"
+  sketch plan on xy { bande = rect(long, 19) }
+  bande = extrude(plan, 3)
+  bords = chamfer(edges(bande.top, bande.front + bande.back), 1)
+  // Creux qui coiffe la clé et la prise d'un côté libre.
+  sketch creux_plan on bande.bottom { cle = rect(33.9, 13.9) }
+  creux = cut(creux_plan, depth: 1.9, draft: 45 deg)
+  // Rondelles acier : les aimants du module les retiennent.
+  rondelles = hole(bande.bottom, at: [[-62, 0], [62, 0]], d: 9.4, depth: 1)
+  frame print_bed = place(bande.top, at: [40, 0])
+  frame pose = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame r_a = place(origin: [-62, 0, 0.15], z: [0, 0, 1])
+  frame r_b = place(origin: [62, 0, 0.15], z: [0, 0, 1])
+}

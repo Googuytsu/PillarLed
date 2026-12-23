@@ -1,0 +1,11 @@
+partdown 2
+part "Fusible réarmable du module" {
+  material "Epoxy" (density: 0.0018 g/mm3)
+  mass 1 g
+  color "#e0b23a"
+  bought
+  designation "PTC réarmable 0,9 A, 30 V min"
+  sketch plan on xy { d = rect(11, 9, corner: 3) }
+  corps = extrude(plan, 3)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
