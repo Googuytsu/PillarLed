@@ -1,0 +1,10 @@
+partdown 2
+part "Vis M3 x 8 fraisée" {
+  material "304 stainless"
+  color "#b9bdc3"
+  bought
+  designation "ISO 10642 M3 x 8"
+  sketch demi on xz { v = polygon([[0, 0], [3, 0], [3, -0.2], [1.25, -1.95], [1.25, -8], [0, -8]]) }
+  vis = revolve(demi, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

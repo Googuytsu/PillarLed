@@ -1,0 +1,24 @@
+{
+ "v": 1,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T23:38:00Z"
+ },
+ "title": "Attache quatre côtés",
+ "units": "metric",
+ "couldInjure": true,
+ "suggest": [
+  {
+   "title": "Try it",
+   "about": "Accrocher un module sur chaque côté"
+  },
+  {
+   "title": "Build it",
+   "about": "Imprimer l'essai et le monter"
+  },
+  {
+   "title": "Test pull",
+   "about": "Le loquet tient-il la colonne ?"
+  }
+ ]
+}

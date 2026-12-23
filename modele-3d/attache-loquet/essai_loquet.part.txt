@@ -1,0 +1,11 @@
+partdown 2
+part "Essai, côté loquet" {
+  material "PETG"
+  color "#efeae0"
+  made by print(walls: 4, infill: 25)
+  dos = import("dos.part")
+  sketch zone on xz(24) { z = rect(60, 44.1, center: [-34.0, 58.05]) }
+  morceau = cut(zone, outside: true)
+  frame print_bed = place(origin: [-34.0, -24, 58.05], z: [0, 1, 0], x: [1, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,31 @@
+partdown 2
+part "Loquet tournant" {
+  material "PETG"
+  color "#ff6b4a"
+  made by print(walls: 5, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  param cran: length = 0.65 in 0.4..0.9 "Saillie du cran"
+
+  // Secteur : tourné vers le voisin, il ferme ; tourné vers le module, il est rangé.
+  sketch disque_plan on xy(-3) { d = circle(r: 11.5) + (circle(r: 24) & polygon([[0, 0], [15.53, 57.96], [60, 57.96], [60, -57.96], [15.53, -57.96]])) }
+  disque = extrude(disque_plan, 3)
+  // Griffe en arc, qui passe derrière l'îlot du voisin.
+  sketch griffe_plan on xy(-8) { g = (circle(r: 24) - circle(r: 19)) & polygon([[0, 0], [15.53, 57.96], [60, 57.96], [60, -57.96], [15.53, -57.96]]) }
+  griffe = extrude(griffe_plan, 5.5)
+  sketch moyeu_plan on xy(-8) { m = circle(r: 11.5) }
+  moyeu = extrude(moyeu_plan, 5.5)
+  // Portée sur l'axe imprimé du module.
+  sketch axe_plan on xy(-3) { a = circle(r: 4.75) }
+  axe = cut(axe_plan, depth: 6)
+  // Bosse sur une lame souple : la fente la laisse plier.
+  sketch bosse_plan on xy(-8) { b = circle(d: 2, center: [23 + cran, 0]) }
+  bosse = extrude(bosse_plan, 8)
+  sketch fente_plan on xy { f = (circle(r: 22.5) - circle(r: 21.5)) & polygon([[0, 0], [50, 23.3], [50, -23.3]]) }
+  fente = cut(fente_plan)
+  // Prise pour le pouce : elle montre aussi de quel côté est le loquet.
+  sketch prise_plan on xy(-0.5) { p = rect(6, 18, center: [16, 0], corner: 2) }
+  prise = extrude(prise_plan, 5.5)
+  vis = hole(disque.end.near([0, 8, 0]), at: [0, 0], d: 3.4, countersink_d: 6.4)
+  frame print_bed = place(griffe.start, at: [0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

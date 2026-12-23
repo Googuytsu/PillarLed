@@ -1,0 +1,33 @@
+partdown 2
+part "Dos du module" {
+  material "PETG"
+  color "#efeae0"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  param jeu: length = 0.3 in 0.15..0.5 "Jeu autour du loquet"
+
+  sketch plan on xz(24) { carre = rect(160.2, 160.2) }
+  plaque = extrude(plan, 12)
+  // Creux du disque : 4 loquets du module, et 4 places pour ceux des voisins.
+  sketch creux_plan on xz(36) { c = repeat(circle(r: 24 + jeu), at: [[-34, 66.1], [34, 66.1], [66.1, -26], [66.1, 26], [-34, -94.1], [34, -94.1], [-94.1, -26], [-94.1, 26]]) }
+  creux = cut(creux_plan, depth: 3.2)
+  // Rainure en anneau : la griffe y tourne et passe derrière l'îlot du voisin.
+  sketch anneau_plan on xz(36) { a = repeat(circle(r: 24 + jeu) - circle(r: 19 - jeu), at: [[-34, 66.1], [34, 66.1], [66.1, -26], [66.1, 26], [-34, -94.1], [34, -94.1], [-94.1, -26], [-94.1, 26]]) }
+  anneau = cut(anneau_plan, depth: 8.2)
+  // Logement du moyeu, autour d'un axe imprimé.
+  sketch moyeu_plan on xz(36) { m = repeat(circle(r: 11.5 + jeu) - circle(r: 4.5), at: [[-34, 66.1], [34, 66.1], [66.1, -26], [66.1, 26]]) }
+  moyeu = cut(moyeu_plan, depth: 8.2)
+  // Crans : le loquet clique ouvert et fermé.
+  sketch crans_plan on xz(36) { n = repeat(circle(d: 2.6), at: [[-34, 90.3], [-34, 41.9], [34, 90.3], [34, 41.9], [-34, -69.9], [-34, -118.3], [34, -69.9], [34, -118.3], [90.3, -26], [41.9, -26], [90.3, 26], [41.9, 26], [-69.9, -26], [-118.3, -26], [-69.9, 26], [-118.3, 26]]) }
+  crans = cut(crans_plan, depth: 8.2)
+  // Avant-trous des vis d'axe.
+  sketch vis_plan on xz(36) { v = repeat(circle(d: 2.6), at: [[-34, 66.1], [34, 66.1], [66.1, -26], [66.1, 26]]) }
+  avant_trous = cut(vis_plan, depth: 10.5)
+
+  frame print_bed = place(plaque.start, at: [0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame axe_a = place(origin: [-34, -36, 66.1], z: [0, -1, 0], x: [0, 0, -1])
+  frame axe_b = place(origin: [34, -36, 66.1], z: [0, -1, 0], x: [0, 0, -1])
+  frame axe_c = place(origin: [66.1, -36, -26], z: [0, -1, 0], x: [-1, 0, 0])
+  frame axe_d = place(origin: [66.1, -36, 26], z: [0, -1, 0], x: [-1, 0, 0])
+}
