@@ -1,0 +1,33 @@
+partdown 2
+assembly "Plexi amovible" {
+  param retrait: length = 55 in 0..90 "Plexi retiré"
+  param distance: length = 12 in 8..20 "Distance LED - plexi"
+  use coque = part("coque.part")
+  use panneau = part("panneau.part")
+  use cadre = part("cadre.part", distance: distance)
+  use plexi = part("plexi.part")
+  use aimants = part("aimant.part", copies: 4)
+  use pastilles = part("pastille.part", copies: 4)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame devant = place(origin: [0, -distance - 0.5 - retrait, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint j1 = fixed(o, coque.base, same_way: true)
+  joint j2 = fixed(o, panneau.base, same_way: true)
+  joint j3 = fixed(o, cadre.base, same_way: true)
+  joint j4 = fixed(devant, plexi.base, same_way: true)
+  frame a0 = place(origin: [-70, -distance + 2.05, -70], z: [0, 0, 1], x: [1, 0, 0])
+  frame p0 = place(origin: [-70, -distance - retrait, -70], z: [0, 0, 1], x: [1, 0, 0])
+  joint ja0 = fixed(a0, aimants[0].base, same_way: true)
+  joint jp0 = fixed(p0, pastilles[0].base, same_way: true)
+  frame a1 = place(origin: [70, -distance + 2.05, -70], z: [0, 0, 1], x: [1, 0, 0])
+  frame p1 = place(origin: [70, -distance - retrait, -70], z: [0, 0, 1], x: [1, 0, 0])
+  joint ja1 = fixed(a1, aimants[1].base, same_way: true)
+  joint jp1 = fixed(p1, pastilles[1].base, same_way: true)
+  frame a2 = place(origin: [-70, -distance + 2.05, 70], z: [0, 0, 1], x: [1, 0, 0])
+  frame p2 = place(origin: [-70, -distance - retrait, 70], z: [0, 0, 1], x: [1, 0, 0])
+  joint ja2 = fixed(a2, aimants[2].base, same_way: true)
+  joint jp2 = fixed(p2, pastilles[2].base, same_way: true)
+  frame a3 = place(origin: [70, -distance + 2.05, 70], z: [0, 0, 1], x: [1, 0, 0])
+  frame p3 = place(origin: [70, -distance - retrait, 70], z: [0, 0, 1], x: [1, 0, 0])
+  joint ja3 = fixed(a3, aimants[3].base, same_way: true)
+  joint jp3 = fixed(p3, pastilles[3].base, same_way: true)
+}

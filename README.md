@@ -13,12 +13,15 @@ Chaque module est un carré de 16 cm avec 16 × 16 LED. On en empile autant qu'o
 3. **Ça bouge avec la musique.** Un socle écoute le son et envoie le rythme à tous les modules. Chacun calcule sa part de l'image.
 4. **On règle depuis le téléphone.** Le socle ouvre une page web en Wi-Fi : preset, couleurs, luminosité.
 
+Deux usages : décoration et lumière d'ambiance de soirée. Une plaque de plexi sablé se pose à l'avant pour adoucir la lumière, et s'enlève à la main pour retrouver les pixels.
+
 ## Où en est le projet
 
 | Élément | État |
 |---|---|
 | Visualiseur audio-réactif | Utilisable |
 | Loquet quatre côtés | Modélisé, essai à imprimer |
+| Plexi amovible | Modélisé, cadre à essayer |
 | Module et socle | Modélisés, à corriger avant impression |
 | Programme des puces et page web | À écrire |
 
@@ -26,7 +29,7 @@ Chaque module est un carré de 16 cm avec 16 × 16 LED. On en empile autant qu'o
 
 Ouvrir `visualiseur/colonne-audio.html` dans Chrome ou Edge, avec une connexion internet. Choisir l'audio de l'ordinateur, le micro ou un fichier.
 
-Neuf presets : Barres, Flux, Plasma, Totem, Ondes, Feu, Pluie, Hélice et Lave. Le bouton « Plexi sablé » simule une plaque diffusante devant les LED.
+Onze presets : Barres, Flux, Plasma, Totem, Ondes, Feu, Pluie, Hélice, Lave, Ambiance et Strobe. Le bouton « Plexi sablé » simule une plaque diffusante devant les LED.
 
 ## Imprimer l'essai du loquet
 
@@ -52,7 +55,8 @@ Le modèle actuel n'est pas prêt à être construit.
 - **Surtension :** choisir un convertisseur acceptant au moins 36 V en entrée et protéger le circuit 5 V. Débrancher avant d'empiler.
 - **Attache :** intégrer le nouveau loquet. Les verrous du modèle actuel ne retiennent pas vers le haut.
 - **Taille :** 4 modules au plus par socle, en colonne. Le mur demande encore un support et une alimentation adaptés.
-- **Flashs :** rester sous 3 par seconde et prévenir le public.
+- **Flashs :** 4 par seconde au plus, sur de courtes durées, avec un avertissement à l'entrée. Ils peuvent déclencher une crise d'épilepsie.
+- **Puissance :** limité à 10 W, un module éclaire doucement. Un strobe qui éclaire une salle demande une autre alimentation ou un projecteur dédié.
 
 Faire vérifier l'électricité par une personne qualifiée avant tout usage en public ou sans surveillance.
 
@@ -61,6 +65,7 @@ Faire vérifier l'électricité par une personne qualifiée avant tout usage en 
 - `visualiseur` : la colonne 3D dans le navigateur
 - `modele-3d/module` : colonne complète, socle et module ouvert
 - `modele-3d/attache-loquet` : le loquet, sur quatre modules
+- `modele-3d/plexi-amovible` : cadre à aimants et plaque de plexi
 - `modele-3d/attaches` : les premières attaches, écartées
 - `stl` : pièces pour un slicer ou Blender, en millimètres
 

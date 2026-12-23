@@ -1,0 +1,10 @@
+partdown 2
+part "Coque simplifiée" {
+  // rough: volume du module sans électronique ni loquets.
+  material "PETG"
+  color "#d9d2c4"
+  made by print
+  sketch plan on xz(-27.4) { c = rect(160.2, 160.2) }
+  bloc = extrude(plan, 27)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

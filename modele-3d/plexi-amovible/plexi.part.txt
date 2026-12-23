@@ -1,0 +1,11 @@
+partdown 2
+part "Plexi sablé" {
+  material "Acrylic" (density: 0.00119 g/mm3)
+  color "#dfe6e6"
+  made by laser
+  param epaisseur: length = 3 in 2..5 "Épaisseur"
+  // Encoche pour l'ongle, en bas : on tire et la plaque se décroche.
+  sketch plan on xz { p = rect(159.6, 159.6, corner: 0.5) - circle(d: 16, center: [0, -83.8]) }
+  plaque = extrude(plan, epaisseur)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

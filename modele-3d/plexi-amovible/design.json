@@ -1,0 +1,20 @@
+{
+ "v": 1,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T23:52:00Z"
+ },
+ "title": "Plexi amovible",
+ "units": "metric",
+ "couldInjure": true,
+ "suggest": [
+  {
+   "title": "Try it",
+   "about": "Poser et retirer le plexi"
+  },
+  {
+   "title": "Build it",
+   "about": "Imprimer le cadre, couper le plexi"
+  }
+ ]
+}

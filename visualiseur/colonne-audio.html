@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Colonne LED en direct</title>
-<meta name="claude:search" content="Visualiseur audio 3D d'une colonne de modules LED empilables de 16 par 16 pixels. On choisit l'audio de l'ordinateur, le micro ou un fichier, un des neuf presets et le nombre de modules, on affiche ou cache un plexi sablé, et la colonne réagit au son en direct sur un fond sombre.">
+<meta name="claude:search" content="Visualiseur audio 3D d'une colonne de modules LED empilables de 16 par 16 pixels. On choisit l'audio de l'ordinateur, le micro ou un fichier, un des onze presets, dont une lumière d'ambiance et un strobe limité à 4 flashs par seconde, et le nombre de modules, on affiche ou cache un plexi sablé, et la colonne réagit au son en direct sur un fond sombre.">
 <style>
 :root{color-scheme:dark;--bg:#17120f;--ink:#f6efe4;--soft:#c3b5a5;--coral:#ff6b57;--line:#4a3c33}
 *{box-sizing:border-box;min-width:0}
@@ -40,6 +40,7 @@ input[type=range]{accent-color:var(--coral);width:120px;min-height:44px}
     <input id="choix" type="file" accept="audio/*" hidden>
   </div>
   <div class="g" id="presets"></div>
+  <label id="cadenceBloc" hidden>Flashs par seconde <input id="cadence" type="range" min="1" max="4" step="0.5" value="2"> <output id="cadenceVal">2</output></label>
   <label>Modules <input id="modules" type="range" min="1" max="4" value="4"></label>
   <div class="g">
     <button id="plexi" aria-pressed="false">Plexi sablé</button>
@@ -277,11 +278,34 @@ const PRESETS = {
     }
   }
 };
+Object.assign(PRESETS, {
+  Ambiance(h, t, dt) {                        // lumière douce : la couleur dérive, le son la fait à peine respirer
+    souffle += ((0.36 + basses * 0.14) - souffle) * (1 - Math.exp(-dt * 1.2));
+    for (let y = 0; y < h; y++) for (let x = 0; x < COLS; x++) {
+      const v = Math.sin(y * 0.045 + t * 0.22) + Math.sin(x * 0.16 - t * 0.13);
+      pixel(x, y, 0.98 + t * 0.006 + v * 0.055, 0.9, souffle + v * 0.03);
+    }
+  },
+  Strobe(h, t, dt) {                          // flash blanc court, jamais plus de 4 par seconde
+    phase += dt * Math.min(4, +$('cadence').value);
+    if (phase >= 1) { phase %= 1; eclat = 1; }
+    const v = eclat > 0.35 ? 255 : 0; eclat = Math.max(0, eclat - dt * 9);
+    for (let i = 0; i < COLS * h * 4; i += 4) { px[i] = px[i + 1] = px[i + 2] = v; px[i + 3] = 255; }
+  }
+});
+let souffle = 0.36, phase = 0, eclat = 0, strobeOk = false;
+$('cadence').oninput = e => $('cadenceVal').textContent = e.target.value.replace('.', ',');
 let preset = 'Barres';
 for (const nom of Object.keys(PRESETS)) {
   const b = document.createElement('button');
   b.textContent = nom; b.setAttribute('aria-pressed', nom === preset);
-  b.onclick = () => { preset = nom; for (const o of $('presets').children) o.setAttribute('aria-pressed', o === b); };
+  b.onclick = () => {
+    // Le strobe demande un deuxième clic : les flashs peuvent déclencher une crise d'épilepsie.
+    if (nom === 'Strobe' && !strobeOk) { strobeOk = true; dire("Attention : flashs blancs, risque de crise pour les personnes photosensibles. Clique encore sur Strobe pour lancer."); return; }
+    if (nom === 'Strobe' && preset !== nom) { phase = eclat = 0; dire('Strobe en cours. Choisis un autre preset pour arrêter.'); }
+    else if (preset === 'Strobe' && nom !== preset) { strobeOk = false; dire(noeud ? 'Retour aux presets sonores.' : 'Démo silencieuse. Choisis une source de son.'); }
+    $('cadenceBloc').hidden = nom !== 'Strobe';
+    preset = nom; for (const o of $('presets').children) o.setAttribute('aria-pressed', o === b); };
   $('presets').append(b);
 }
 
