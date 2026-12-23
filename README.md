@@ -13,7 +13,7 @@ Chaque module est un carré de 16 cm avec 16 × 16 LED. On en empile autant qu'o
 3. **Ça bouge avec la musique.** Un socle écoute le son et envoie le rythme à tous les modules. Chacun calcule sa part de l'image.
 4. **On règle depuis le téléphone.** Le socle ouvre une page web en Wi-Fi : preset, couleurs, luminosité.
 
-Deux usages : décoration et lumière d'ambiance de soirée. Une plaque de plexi sablé se pose à l'avant pour adoucir la lumière, et s'enlève à la main pour retrouver les pixels.
+Deux usages : décoration et lumière d'ambiance de soirée. Chaque type de module a son rôle : les modules LED font l'image, un module strobe se pose en haut pour les flashs. Une plaque de plexi sablé se pose à l'avant pour adoucir la lumière, et s'enlève à la main pour retrouver les pixels.
 
 ## Où en est le projet
 
@@ -22,6 +22,7 @@ Deux usages : décoration et lumière d'ambiance de soirée. Une plaque de plexi
 | Visualiseur audio-réactif | Utilisable |
 | Loquet quatre côtés | Modélisé, essai à imprimer |
 | Plexi amovible | Modélisé, cadre à essayer |
+| Module strobe | Concept 3D, électronique à concevoir |
 | Module et socle | Modélisés, à corriger avant impression |
 | Programme des puces et page web | À écrire |
 
@@ -29,11 +30,11 @@ Deux usages : décoration et lumière d'ambiance de soirée. Une plaque de plexi
 
 Ouvrir `visualiseur/colonne-audio.html` dans Chrome ou Edge, avec une connexion internet. Choisir l'audio de l'ordinateur, le micro ou un fichier.
 
-Onze presets : Barres, Flux, Plasma, Totem, Ondes, Feu, Pluie, Hélice, Lave, Ambiance et Strobe. Le bouton « Plexi sablé » simule une plaque diffusante devant les LED.
+Dix presets : Barres, Flux, Plasma, Totem, Ondes, Feu, Pluie, Hélice, Lave et Ambiance. « Module strobe » en ajoute un en haut de la colonne, avec des flashs réguliers ou calés sur la musique. Le bouton « Plexi sablé » simule une plaque diffusante devant les LED.
 
 ## Voir les pièces
 
-Ouvrir `visualiseur/pieces.html`, avec une connexion internet. On y choisit, isole ou masque chaque pièce de l'attache et du plexi. La vue Imprimante pose les pièces sur le plateau d'une Elegoo Neptune 3 Pro (225 × 225 × 280 mm) pour juger de leur taille.
+Ouvrir `visualiseur/pieces.html`, avec une connexion internet. On y choisit, isole ou masque chaque pièce de l'attache, du plexi et du strobe. La vue Imprimante pose les pièces sur le plateau d'une Elegoo Neptune 3 Pro (225 × 225 × 280 mm) pour juger de leur taille.
 
 ## Imprimer l'essai du loquet
 
@@ -60,7 +61,8 @@ Le modèle actuel n'est pas prêt à être construit.
 - **Attache :** intégrer le nouveau loquet. Les verrous du modèle actuel ne retiennent pas vers le haut.
 - **Taille :** 4 modules au plus par socle, en colonne. Le mur demande encore un support et une alimentation adaptés.
 - **Flashs :** 4 par seconde au plus, sur de courtes durées, avec un avertissement à l'entrée. Ils peuvent déclencher une crise d'épilepsie.
-- **Puissance :** limité à 10 W, un module éclaire doucement. Un strobe qui éclaire une salle demande une autre alimentation ou un projecteur dédié.
+- **Puissance :** limité à 10 W, un module LED éclaire doucement. Le strobe a sa propre alimentation, un circuit qui limite chaque flash et une coupure thermique, à faire concevoir ou vérifier par un électronicien.
+- **Stabilité :** le strobe prend la place du quatrième module LED. Son poids en hauteur demande de revérifier le socle.
 
 Faire vérifier l'électricité par une personne qualifiée avant tout usage en public ou sans surveillance.
 

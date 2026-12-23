@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Colonne LED en direct</title>
-<meta name="claude:search" content="Visualiseur audio 3D d'une colonne de modules LED empilables de 16 par 16 pixels. On choisit l'audio de l'ordinateur, le micro ou un fichier, un des onze presets, dont une lumière d'ambiance et un strobe limité à 4 flashs par seconde, et le nombre de modules, on affiche ou cache un plexi sablé, et la colonne réagit au son en direct sur un fond sombre.">
+<meta name="claude:search" content="Visualiseur audio 3D d'une colonne de modules LED empilables de 16 par 16 pixels. On choisit l'audio de l'ordinateur, le micro ou un fichier, un des dix presets, on ajoute un module strobe limité à 4 flashs par seconde, et le nombre de modules, on affiche ou cache un plexi sablé, et la colonne réagit au son en direct sur un fond sombre.">
 <style>
 :root{color-scheme:dark;--bg:#17120f;--ink:#f6efe4;--soft:#c3b5a5;--coral:#ff6b57;--line:#4a3c33}
 *{box-sizing:border-box;min-width:0}
@@ -42,7 +42,12 @@ input[type=range]{accent-color:var(--coral);width:120px;min-height:44px}
     <input id="choix" type="file" accept="audio/*" hidden>
   </div>
   <div class="g" id="presets"></div>
-  <label id="cadenceBloc" hidden>Flashs par seconde <input id="cadence" type="range" min="1" max="4" step="0.5" value="2"> <output id="cadenceVal">2</output></label>
+  <div class="g">
+    <button id="module" aria-pressed="false">Module strobe</button>
+    <button id="flash" aria-pressed="false" hidden>Lancer les flashs</button>
+    <button id="rythme" aria-pressed="false" hidden>Caler sur la musique</button>
+    <label id="cadenceBloc" hidden>Flashs par seconde <input id="cadence" type="range" min="1" max="4" step="0.5" value="2"> <output id="cadenceVal">2</output></label>
+  </div>
   <label>Modules <input id="modules" type="range" min="1" max="4" value="4"></label>
   <div class="g">
     <button id="plexi" aria-pressed="false">Plexi sablé</button>
@@ -288,25 +293,14 @@ Object.assign(PRESETS, {
       pixel(x, y, 0.98 + t * 0.006 + v * 0.055, 0.9, souffle + v * 0.03);
     }
   },
-  Strobe(h, t, dt) {                          // flash blanc court, jamais plus de 4 par seconde
-    phase += dt * Math.min(4, +$('cadence').value);
-    if (phase >= 1) { phase %= 1; eclat = 1; }
-    const v = eclat > 0.35 ? 255 : 0; eclat = Math.max(0, eclat - dt * 9);
-    for (let i = 0; i < COLS * h * 4; i += 4) { px[i] = px[i + 1] = px[i + 2] = v; px[i + 3] = 255; }
-  }
+
 });
-let souffle = 0.36, phase = 0, eclat = 0, strobeOk = false;
-$('cadence').oninput = e => $('cadenceVal').textContent = e.target.value.replace('.', ',');
+let souffle = 0.36;
 let preset = 'Barres';
 for (const nom of Object.keys(PRESETS)) {
   const b = document.createElement('button');
   b.textContent = nom; b.setAttribute('aria-pressed', nom === preset);
   b.onclick = () => {
-    // Le strobe demande un deuxième clic : les flashs peuvent déclencher une crise d'épilepsie.
-    if (nom === 'Strobe' && !strobeOk) { strobeOk = true; dire("Attention : flashs blancs, risque de crise pour les personnes photosensibles. Clique encore sur Strobe pour lancer."); return; }
-    if (nom === 'Strobe' && preset !== nom) { phase = eclat = 0; dire('Strobe en cours. Choisis un autre preset pour arrêter.'); }
-    else if (preset === 'Strobe' && nom !== preset) { strobeOk = false; dire(noeud ? 'Retour aux presets sonores.' : 'Démo silencieuse. Choisis une source de son.'); }
-    $('cadenceBloc').hidden = nom !== 'Strobe';
     preset = nom; for (const o of $('presets').children) o.setAttribute('aria-pressed', o === b); };
   $('presets').append(b);
 }
@@ -381,12 +375,68 @@ $('plexi').onclick = () => {
   plaques.forEach(p => p.visible = plexi); facade.material.uniforms.plexi.value = +plexi; facade.position.z = plexi ? 0.213 : 0.183;
 };
 $('flou').oninput = e => facade.material.uniforms.flou.value = +e.target.value;
+// Module strobe : même carré, trois barres de LED blanches tournées vers le haut, radiateur derrière.
+const strobe = new THREE.Group(); strobe.visible = false; scene.add(strobe);
+const cadreS = new THREE.Shape([[-B, -B], [B, -B], [B, B], [-B, B]].map(q => new THREE.Vector2(...q)));
+cadreS.holes.push(new THREE.Path([[-B + 0.035, -B + 0.035], [B - 0.035, -B + 0.035], [B - 0.035, B - 0.035], [-B + 0.035, B - 0.035]].map(q => new THREE.Vector2(...q))));
+const coqueS = new THREE.Mesh(new THREE.ExtrudeGeometry(cadreS, { depth: 0.48, bevelEnabled: false }), mat(0xf3efe6)); coqueS.position.z = -0.3; strobe.add(coqueS);
+const alu = new THREE.MeshStandardMaterial({ color: 0xaeb4ba, metalness: 0.5, roughness: 0.5 });
+const lampe = new THREE.MeshStandardMaterial({ color: 0xf3e2b0, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.4 });
+for (const y of [-0.48, 0, 0.48]) {
+  const g = new THREE.Group(); g.position.set(0, y, -0.02); g.rotation.x = -25 * Math.PI / 180; strobe.add(g);
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.36, 0.04), alu));
+  for (const x of [-0.37, 0.37]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), lampe); l.position.set(x, 0, 0.03); g.add(l); }
+}
+const fond = new THREE.Mesh(new THREE.BoxGeometry(1.52, 1.1, 0.04), alu); fond.position.set(0, 0.18, -0.32); strobe.add(fond);
+const placeS = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.28, 0.12), mat(0xf3efe6)); placeS.position.set(0, -0.66, -0.12); strobe.add(placeS);
+for (let k = 0; k < 13; k++) { const a = new THREE.Mesh(new THREE.BoxGeometry(0.024, 1.1, 0.22), alu); a.position.set(-0.72 + k * 0.12, 0.18, -0.45); strobe.add(a); }
+// Faisceau visible, comme dans une salle avec un peu de fumée.
+const voile = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+const faisceau = new THREE.Group();
+for (const [bas, haut, fort] of [[0.72, 2.7, 0.5], [0.55, 2.0, 0.7], [0.35, 1.3, 1]]) {
+  const g = new THREE.CylinderGeometry(haut, bas, 5, 48, 12, true).translate(0, 2.5, 0), y = g.attributes.position, c3 = new Float32Array(y.count * 3);
+  for (let i = 0; i < y.count; i++) c3.fill(fort * Math.pow(1 - y.getY(i) / 5, 1.8), i * 3, i * 3 + 3);   // s'éteint avec la distance
+  g.setAttribute('color', new THREE.BufferAttribute(c3, 3));
+  faisceau.add(new THREE.Mesh(g, voile));
+}
+faisceau.position.z = 0.15; faisceau.rotation.x = 65 * Math.PI / 180; strobe.add(faisceau);
+const eclair = new THREE.PointLight(0xffffff, 0, 30); eclair.position.set(0, 0.6, 2); strobe.add(eclair);
+
+/* ---------- STROBE : trois sécurités, la limite est la même partout ---------- */
+const MINI = 0.25;                            // 0,25 s entre deux flashs : jamais plus de 4 par seconde
+let strobeLa = false, flashs = false, surMusique = false, prevenu = false, dernierFlash = -9, phase = 0, eclat = 0;
+$('cadence').oninput = e => $('cadenceVal').textContent = e.target.value.replace('.', ',');
+function boutonsStrobe() {
+  $('module').setAttribute('aria-pressed', strobeLa); $('flash').hidden = $('rythme').hidden = !strobeLa;
+  $('flash').setAttribute('aria-pressed', flashs); $('flash').textContent = flashs ? 'Arrêter les flashs' : 'Lancer les flashs';
+  $('rythme').setAttribute('aria-pressed', surMusique); $('cadenceBloc').hidden = !strobeLa || surMusique;
+}
+$('module').onclick = () => { strobeLa = !strobeLa; flashs = prevenu = false; eclat = 0; empiler(); boutonsStrobe(); if (strobeLa) dire('Module strobe en haut, à la place du quatrième module LED.'); };
+$('flash').onclick = () => {
+  if (flashs) { flashs = prevenu = false; dire('Flashs arrêtés.'); }
+  else if (!prevenu) { prevenu = true; dire('Attention : flashs blancs, risque de crise pour les personnes photosensibles. Clique encore pour lancer.'); }
+  else { flashs = true; phase = 0; dire(surMusique && !noeud ? 'Choisis une source de son pour déclencher les flashs.' : 'Flashs en cours.'); }
+  boutonsStrobe();
+};
+$('rythme').onclick = () => { surMusique = !surMusique; boutonsStrobe(); };
+function strober(t, dt) {
+  if (flashs) {
+    phase += dt * Math.min(4, +$('cadence').value);
+    const veut = surMusique ? temps && !!noeud : phase >= 1;
+    if (veut && t - dernierFlash >= MINI) { dernierFlash = t; phase = 0; eclat = 1; }
+  }
+  const v = eclat > 0.4 ? 1 : 0; eclat = Math.max(0, eclat - dt * 9);
+  lampe.emissiveIntensity = v * 3; voile.opacity = v * 0.3; eclair.intensity = v * 45;
+}
+
 const halo = new THREE.PointLight(0xffffff, 0, 9); scene.add(halo);
 
 let nb = MAX, angle = -0.32, haut = 0.12, prise = null, vise = null;
 $('dos').onclick = () => { const face = Math.cos(vise ?? angle) > 0; vise = face ? Math.PI - 0.32 : -0.32; };
 function empiler() {
-  nb = +$('modules').value;
+  if (strobeLa && +$('modules').value > 3) $('modules').value = 3;   // le strobe prend la place d'un module
+  $('modules').max = strobeLa ? 3 : 4;
+  nb = +$('modules').value; strobe.visible = strobeLa; strobe.position.y = PIED + T * (nb + 0.5);
   corps.forEach((g, i) => g.visible = i < nb);
   facade.geometry.dispose(); facade.geometry = new THREE.PlaneGeometry(1.6, T * nb);
   facade.position.y = PIED + T * nb / 2; facade.material.uniforms.n.value = nb;
@@ -409,13 +459,14 @@ let avant = performance.now();
 function image(ms) {
   const dt = Math.min(0.05, Math.max(0, (ms - avant) / 1000)); avant = ms;
   analyser16(ms / 1000, dt);
+  strober(ms / 1000, dt);
   PRESETS[preset](16 * nb, ms / 1000, dt);
   verre.needsUpdate = true;
   if (vise !== null) { angle += (vise - angle) * (1 - Math.exp(-dt * 6)); if (Math.abs(vise - angle) < 0.002) vise = null; }
   $('dos').setAttribute('aria-pressed', Math.cos(vise ?? angle) < 0);
   // Un loquet se ferme quand il a un voisin : ici, le module du dessus.
   for (const q of loquets) {
-    const cible = q.ferme + (q.k === 0 && q.i < nb - 1 ? 0 : Math.PI);
+    const cible = q.ferme + (q.k === 0 && (q.i < nb - 1 || (strobeLa && q.i === nb - 1)) ? 0 : Math.PI);
     q.l.rotation.z += (cible - q.l.rotation.z) * (1 - Math.exp(-dt * 7));
   }
   let r = 0, v = 0, b = 0; const total = COLS * 16 * nb;
