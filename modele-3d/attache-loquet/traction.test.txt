@@ -8,9 +8,9 @@
  ],
  "partMaterial": "PETG",
  "madeFor": {
-  "loads": "source=d3444lo2166136261;axis=z;parts=igkh2,16,0 k2ivo,17,0 wjmpn,4,0 y2kco,4,0;seul.cran=0.65;#=rqwadf",
+  "loads": "source=df7hdgt2166136261;axis=z;parts=igkh2,8,0 k2ivo,9,0 wjmpn,4,0 y2kco,4,0;seul.cran=0.65;#=c3rr5",
   "strength": "formed=",
-  "answer": "source=d3444lo2166136261;axis=z;solid=833057245;strength=3629933458;up=[1,0,0];asked=2966997438;seconds=6"
+  "answer": "source=df7hdgt2166136261;axis=z;solid=833057245;strength=3629933458;up=[1,0,0];asked=3498123761;seconds=5"
  },
  "partBox": [
   [-11.5,-23.18,-8],
@@ -33,7 +33,7 @@
    "faces": [
     "griffe concave [0,0,1] from [4.92,-18.35,-8] to [19,18.35,-3] 0t7z-lpm3-48-@p322"
    ],
-   "newtons": [50,0,0]
+   "newtons": [100,0,0]
   }
  ]
 }

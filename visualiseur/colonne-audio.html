@@ -297,10 +297,10 @@ const boite = (w, h, d, m, y) => { const o = new THREE.Mesh(new THREE.BoxGeometr
 const T = 1.602, PIED = 0.4;
 const table = new THREE.Mesh(new THREE.CircleGeometry(7, 64), mat(0x3a2a20, 0.55)); table.rotation.x = -Math.PI / 2; scene.add(table);
 scene.add(boite(2, PIED, 2.1, mat(0xd9c7a8), PIED / 2));
-// Dos : 4 loquets tournants, 2 en haut et 2 à droite vu du dos, et 4 places pour ceux des voisins.
+// Dos : 2 loquets tournants, un en haut et un à droite vu du dos, et 2 places pour ceux des voisins.
 const corail = mat(0xff6b57), creux = mat(0x9c9386), acier = mat(0xb9bdc3, 0.4), loquets = [];
-const B = T / 2, LOQUETS = [[-0.34, 0.661], [0.34, 0.661], [0.661, -0.26], [0.661, 0.26]];
-const PLACES = [[-0.34, -0.941], [0.34, -0.941], [-0.941, -0.26], [-0.941, 0.26]];
+const B = T / 2, LOQUETS = [[0, 0.661], [0.661, 0]];
+const PLACES = [[0, -0.941], [-0.941, 0]];
 const borne = v => Math.max(-B + 0.006, Math.min(B - 0.006, v));
 function rond(cx, cy, rayon) {                // disque coupé au bord du module
   const f = new THREE.Shape(), n = 48;
@@ -318,7 +318,7 @@ function dosDuModule(i) {
     const l = new THREE.Group(); l.position.set(x, y, 0.004); l.add(new THREE.Mesh(formeLoquet, corail));
     const prise = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.05), corail); prise.position.set(0.16, 0, 0.045); l.add(prise);
     const vis = new THREE.Mesh(new THREE.CircleGeometry(0.03, 20), acier); vis.position.z = 0.024; l.add(vis);
-    const ferme = k < 2 ? Math.PI / 2 : 0;     // vers le haut, ou vers la droite
+    const ferme = k === 0 ? Math.PI / 2 : 0;     // vers le haut, ou vers la droite
     l.rotation.z = ferme + Math.PI; d.add(l); loquets.push({ l, i, k, ferme });
   });
   return d;
@@ -389,7 +389,7 @@ function image(ms) {
   $('dos').setAttribute('aria-pressed', Math.cos(vise ?? angle) < 0);
   // Un loquet se ferme quand il a un voisin : ici, le module du dessus.
   for (const q of loquets) {
-    const cible = q.ferme + (q.k < 2 && q.i < nb - 1 ? 0 : Math.PI);
+    const cible = q.ferme + (q.k === 0 && q.i < nb - 1 ? 0 : Math.PI);
     q.l.rotation.z += (cible - q.l.rotation.z) * (1 - Math.exp(-dt * 7));
   }
   let r = 0, v = 0, b = 0; const total = COLS * 16 * nb;

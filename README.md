@@ -8,7 +8,7 @@ Des panneaux LED qui s'assemblent comme des briques et réagissent au son.
 
 Chaque module est un carré de 16 cm avec 16 × 16 LED. On en empile autant qu'on veut, en colonne ou en mur, et l'ensemble devient un seul écran. Quand on ajoute un module, l'animation s'étend dessus, sans réglage.
 
-1. **On accroche.** Chaque module porte ses propres loquets et reçoit ceux de ses voisins, sur les quatre côtés. Aucune pièce à perdre.
+1. **On accroche.** Chaque module porte deux loquets tournants, en haut et à droite, et reçoit ceux de ses voisins en bas et à gauche. Aucune pièce à perdre.
 2. **Ils se reconnaissent.** Chaque module a sa puce et repère ses voisins par un fil de données sur chaque côté. Le système en déduit la forme et le nombre de LED.
 3. **Ça bouge avec la musique.** Un socle écoute le son et envoie le rythme à tous les modules. Chacun calcule sa part de l'image.
 4. **On règle depuis le téléphone.** Le socle ouvre une page web en Wi-Fi : preset, couleurs, luminosité.
