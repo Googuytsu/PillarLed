@@ -4,10 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matériel PillarLed</title>
-<meta name="claude:search" content="Liste d'achat des modules LED PillarLed : chaque pièce avec son lien, sa quantité, son prix en francs suisses et le total. On choisit le nombre de modules et tout se recalcule. Page sombre bleu-vert et corail, avec les temps d'impression 3D. Nomenclature, budget, shopping list.">
 <style>
 :root{color-scheme:light dark;--fond:light-dark(#f3efe6,#1a292c);--carte:light-dark(#fffdf8,#233639);--encre:light-dark(#1d2526,#eef1ec);--doux:light-dark(#566160,#a9b9b8);--corail:light-dark(#c23a24,#ff8a74);--trait:light-dark(#d3cbbb,#3a5054)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 header,main{padding:clamp(24px,4vw,48px) max(5vw,16px)}
@@ -126,8 +124,6 @@ function dessine(){
 $('raccourcis').innerHTML=[1,4,8,14].map(x=>`<button type="button">${x}</button> `).join('');
 $('raccourcis').onclick=e=>{if(e.target.tagName==='BUTTON'){$('n').value=e.target.textContent;dessine()}};
 $('n').oninput=dessine;
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({n:$('n').value}));
-if(hot?.ready)hot.ready(d=>{if(d?.n)$('n').value=d.n;dessine()});
 dessine();
 }
 </script>
