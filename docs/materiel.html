@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matériel PillarLed</title>
+<style>
+:root{color-scheme:light dark;--fond:light-dark(#f3efe6,#1a292c);--carte:light-dark(#fffdf8,#233639);--encre:light-dark(#1d2526,#eef1ec);--doux:light-dark(#566160,#a9b9b8);--corail:light-dark(#c23a24,#ff8a74);--trait:light-dark(#d3cbbb,#3a5054)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+header,main{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+header{background:#25393d;color:#f3efe6}
+header>div,main{max-width:1240px;margin:auto}
+main{padding-inline:max(5vw,16px)}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 8px}
+h2{font-size:24px;line-height:1.15;margin:40px 0 8px}
+p,li{max-width:70ch}
+header p{margin:0;color:#c9d5d5}
+.choix{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0}
+button,input[type=number]{font:inherit;min-height:44px;border-radius:8px;border:1px solid #6d8387;background:transparent;color:#f3efe6;padding:0 16px;cursor:pointer}
+input[type=number]{width:90px;cursor:text}
+button[aria-pressed=true]{background:#d9432c;border-color:#d9432c;color:#fff;font-weight:600}
+:focus-visible{outline:3px solid #58b4c0;outline-offset:2px}
+.sommes{display:flex;flex-wrap:wrap;gap:16px 48px;align-items:end}
+.sommes b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.sommes .grand b{font-size:clamp(44px,8vw,72px)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--trait)}
+th{font-size:14px;color:var(--doux);font-weight:600}
+td:nth-child(2),td:last-child{white-space:nowrap}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td small{display:block;color:var(--doux);font-size:14px;max-width:60ch}
+tfoot td{font-weight:700;border-bottom:0}
+a{color:var(--corail);overflow-wrap:anywhere}
+@media(max-width:700px){thead{display:none}tr{display:grid;padding:10px 0;border-bottom:1px solid var(--trait)}td,td.n{display:flow-root;border:0;padding:3px 0 3px 7em;text-align:left}td::before{content:attr(data-l);float:left;width:6.5em;margin-left:-7em;color:var(--doux);font-size:14px}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Matériel PillarLed</h1>
+<p>Tout ce qu'il faut acheter, avec les liens. Prix relevés le 24 décembre 2026, en francs suisses, TVA comprise.</p>
+<div class="choix"><label for="n">Nombre de modules</label><span id="raccourcis"></span><input id="n" type="number" min="1" max="100" value="1"></div>
+<div class="sommes">
+<div class="grand"><b id="total"></b>total, outils et port compris</div>
+<div><b id="sans"></b>sans les outils</div>
+<div><b id="heures"></b>d'impression 3D sans arrêt</div>
+<div><b id="pieces"></b>pièces à imprimer</div>
+</div></div></header>
+<main>
+<p>Commander d'abord pour un seul module. Il sert à vérifier les tailles, la chaleur et le câblage avant d'acheter la suite.</p>
+<div id="tables"></div>
+
+<h2>Commencer sans souder</h2>
+<p>La matrice, un ESP32-C3 aux broches déjà soudées, les câbles de test et un câble USB suffisent pour allumer les premières LED, pour environ CHF 25 plus le port. Relier 5V, GND et GPIO 4 vers DIN. N'allumer que quelques LED, faiblement : la matrice entière demande bien plus que ce que l'USB peut donner.</p>
+<p>Un module complet demande de souder le convertisseur, les contacts et les protections. Avant d'acheter un fer, voir si un atelier ou une école en prête un.</p>
+
+<h2>À vérifier avant de payer</h2>
+<ul>
+<li><b>Électricité :</b> faire valider le fusible, le PTC, la diode TVS et le câblage 24 V par un électronicien. Rien n'a encore été testé.</li>
+<li><b>Contacts :</b> à pleine charge, quatre modules tirent environ 1,9 A en 24 V, presque la limite de 2 A annoncée. Une alimentation par colonne de quatre, sans jamais relier deux alimentations entre elles.</li>
+<li><b>Limite des LED :</b> le convertisseur donne 2 A en tout, puce comprise. Régler le programme vers 1,6 A pour les LED.</li>
+<li><b>Convertisseur moins cher :</b> le <a href="https://www.mornsun.cn/public/uploads/pdf/K78xx-2000R3.pdf">Mornsun K7805-2000R3</a> accepte aussi 36 V et coûte autour de CHF 2, mais il est en rupture chez DigiKey. D'autres marques vendent le même nom limité à 18 ou 30 V : à 24 V, la version 18 V serait détruite.</li>
+</ul>
+
+<h2>Impression 3D</h2>
+<p>Temps donnés par ElegooSlicer 1.5.3.5 pour une Elegoo Neptune 3 Pro, buse 0,4 mm, couches de 0,20 mm, PETG. La coque définitive n'est pas encore dessinée : l'ancienne la remplace ici, donc ces chiffres changeront.</p>
+<div id="impression"></div>
+
+<h2>Pas compté</h2>
+<p>Le module strobe, la coque du boîtier maître, les vis et chevilles pour le mur, l'électricité et les impressions ratées au-delà de 10 % de filament. Ce total suppose des colonnes de quatre modules au plus, avec un pied chacune.</p>
+</main>
+<script>
+{
+const V='Prix vu',I='Prix indicatif',S='Supposé';
+// [pièce, note, quantité selon n modules et c colonnes, prix unitaire, fiabilité, boutique, lien]
+const kilos=(n,c)=>Math.ceil((n*.3573+c*.25093)*1.1);
+const G=[
+['Pour chaque module',[
+['Matrice LED WS2812B ECO, 16 × 16, 5 V','Demander au vendeur si elle mesure bien 16 × 16 cm : la coque en dépend. La version à $23.99 l\'annonce.',n=>n,14.96,V,'BTF-LIGHTING','https://www.btf-lighting.com/products/ws2812b-rgb-led-pixel-panel-light-62-leds-ws2812b-eco-64-leds-256-leds-8x8-16x16-8x32-digital-screen-individually-addressable-5v'],
+['ESP32-C3 SuperMini','Choisir la version C3, broches déjà soudées. MikroShop, en Suisse, la vend CHF 3.90.',n=>n,2.81,I,'AliExpress','https://www.aliexpress.com/item/1005006391993583.html'],
+['Convertisseur 24 V vers 5 V, 2 A','Traco TSR 2-2450. Tension fixe, accepte 36 V en entrée : rien à régler.',n=>n,11.97,V,'DigiKey','https://www.digikey.ch/de/products/detail/traco-power/TSR-2-2450/9383726'],
+['Contacts à ressort, 5 broches, 2 A, la paire','Prendre mâle et femelle, sans aimant.',n=>2*n,2.20,I,'AliExpress','https://www.aliexpress.com/item/1005005147271307.html'],
+['Coupure thermique KSD9700, 70 °C','Choisir « NC 70C », fermée au repos.',n=>n,1,S,'AliExpress','https://www.aliexpress.com/item/1005006066594930.html'],
+['Fusible réarmable PTC et diode TVS','Exemple de PTC 30 V, 1,1 A. À faire valider par un électronicien : la TVS doit bloquer les pics sous 36 V.',n=>n,3,S,'DigiKey','https://www.digikey.ch/en/products/detail/bourns-inc/MF-R110-2/2561663'],
+['Bornes Wago 221-415','Relient les fils sans souder.',n=>2*n,.90,V,'DigiKey','https://www.digikey.ch/de/products/detail/wago-corporation/221-415/13549457'],
+['Adaptateur de signal 74AHCT125, 3,3 vers 5 V','La puce sort 3,3 V, la matrice attend 5 V. En rupture au dernier relevé : attendre de voir si les LED clignotent.',n=>n,1.07,V,'DigiKey','https://www.digikey.ch/en/products/detail/texas-instruments/SN74AHCT125N/375798'],
+['Condensateur 1000 µF, 25 V','Absorbe les pics de courant des LED.',n=>n,.95,V,'Bastelgarage','https://www.bastelgarage.ch/elektrolyt-kondensator-1000-f-25-v'],
+['Fil 0,5 mm² rouge, le mètre','Deux mètres par module.',n=>2*n,.70,V,'Bastelgarage','https://www.bastelgarage.ch/litze-0-5mm-20awg-rot-halogenfrei'],
+['Fil 0,5 mm² noir, le mètre','Deux mètres par module.',n=>2*n,.70,V,'Bastelgarage','https://www.bastelgarage.ch/litze-0-5mm-20awg-schwarz-halogenfrei'],
+['Vis M3 × 10 à tête fraisée, lot de 10','Deux par module, une par pied.',(n,c)=>Math.ceil((2*n+c)/10),3.90,V,'Bastelgarage','https://www.bastelgarage.ch/10-stuck-m3x10mm-senkkopfschrauben-set-rostfrei'],
+['Plexi satiné blanc 3 mm, 159,6 × 159,6 mm','Demander un devis. Attendre d\'avoir essayé le cadre imprimé.',n=>n,8,S,'Material-Shop','https://material-shop.ch/plexiglas-acrylglas/platten-plexiglas/opal-plexiglas/plexiglas-gs-satinice-weiss-opal-wh02-sc-matt/'],
+['Filament PETG, bobine de 1 kg','Bobines entières, avec 10 % de pertes.',kilos,10.64,V,'3DJake','https://www.3djake.ch/en-CH/elegoo/elegoo-petg-filament']]],
+['Pour chaque colonne de quatre modules',[
+['Alimentation Mean Well GST60A24-P1J, 24 V, 2,5 A','Boutique tournée vers les entreprises.',(n,c)=>c,17.30,V,'Simpex','https://www.simpex.ch/en/shop/power-supplies/power-supplies-ac-dc/desktop-power-supplies/gst60a24-p1j/'],
+['Câble secteur suisse, 3 broches','Vendu à part, en accessoire sur la même page.',(n,c)=>c,5.30,V,'Simpex','https://www.simpex.ch/en/shop/power-supplies/power-supplies-ac-dc/desktop-power-supplies/gst60a24-p1j/'],
+['Prise 5,5 × 2,1 mm à visser','Courant maximal non indiqué : vérifier qu\'elle tient 2,5 A.',(n,c)=>c,1.90,V,'Bastelgarage','https://www.bastelgarage.ch/3-pin-dc-einbau-buchse-barrel-jack-5-5mm-2-1mm'],
+['Porte-fusible 5 × 20 mm','Prix d\'octobre 2026.',(n,c)=>c,3.06,V,'RS','https://ch.rs-online.com/web/p/sicherungshalter/2375259'],
+['Fusible 5 × 20 mm','Valeur à faire choisir. Le lien mène à un assortiment de 100, à CHF 14.90.',(n,c)=>c,1,S,'Bastelgarage','https://www.bastelgarage.ch/feinsicherung-set-100stk-5x20mm-assortiert']]],
+['Une seule fois',[
+['Carte ESP32 WROOM-32, le boîtier maître','Carte complète avec USB et broches. La version « unsoldered » a les broches à souder.',()=>1,6.80,V,'BerryBase','https://www.berrybase.ch/en/esp32-nodemcu-development-board'],
+['Micro INMP441','En 3,3 V, jamais en 5 V.',()=>1,2.35,V,'MikroShop','https://mikroshop.ch/Sensor.html?gruppe=6&artikel=2602'],
+['Convertisseur 24 V vers 5 V pour le maître','Le même que dans les modules : la carte maître a aussi besoin de 5 V.',()=>1,11.97,V,'DigiKey','https://www.digikey.ch/de/products/detail/traco-power/TSR-2-2450/9383726'],
+['Résistances, assortiment de 600','Pour les fils de données : 330 Ω et 1 kΩ.',()=>1,9.90,V,'Bastelgarage','https://www.bastelgarage.ch/bauteile/widerstande/widerstand-set-600-stk-assortiert-1-4w-1-genauigkeit'],
+['Câbles de test, lot de 60','Pour essayer sans souder.',()=>1,5.90,V,'Bastelgarage','https://www.bastelgarage.ch/jumperkabel-dupont-set-10cm-60-stk'],
+['Frais de port','Plusieurs boutiques : grouper les commandes.',()=>1,40,S,'','']]],
+['Outils',[
+['Fer à souder Pinecil V2','Demande un chargeur USB-C de 12 à 20 V, 3 A, comme celui d\'un ordinateur portable. Il n\'est pas compté.',()=>1,24.31,V,'PINE64','https://pine64.com/product/pinecil-smart-mini-portable-soldering-iron/'],
+['Étain sans plomb, 1 mm','Avec flux.',()=>1,5.95,V,'BerryBase','https://www.berrybase.ch/en/goobay-solder-lead-free-oe1.0mm-0191f2a191e07208b9e579b4e36e6902'],
+['Multimètre Uni-T UT-131C','Pour vérifier le 5 V avant de brancher les LED.',()=>1,13.90,V,'Digitec','https://www.digitec.ch/de/s1/product/uni-t-ut-131c-cat-iii-250v-hand-multimeter-multimeter-24151007']]]];
+// [pièce, par module, par colonne, heures, grammes]
+const P=[['Loquet',2,0,.549,6.38],['Dos, avec supports',1,0,12.974,156.76],['Coque, ancien modèle',1,0,8.344,108.45],['Bord arrière, à intégrer à la coque',1,0,4.474,56.5],['Cadre du plexi',1,0,1.253,16.31],['Cerclage du plexi',1,0,.602,6.52],['Pied',0,1,19.617,250.93]];
+const $=i=>document.getElementById(i),f=x=>x.toFixed(2),h=x=>{const m=Math.round(x*60);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
+const td=(l,x,c='')=>`<td data-l="${l}" class="${c}">${x}</td>`;
+function dessine(){
+  const n=Math.min(100,Math.max(1,Math.floor(+$('n').value)||1)),c=Math.ceil(n/4),s=[];
+  $('tables').innerHTML=G.map(([t,L])=>{let st=0;const r=L.map(([p,o,q,x,v,b,u])=>{const k=q(n,c);st+=Math.round(k*x*100)/100;return '<tr>'+td('Pièce',`<b>${p}</b><small>${o}</small>`)+td('Lien',u?`<a href="${u}" target="_blank" rel="noopener">${b}</a>`:'')+td('Quantité',k,'n')+td('Prix',f(x),'n')+td('Total',f(k*x),'n')+td('Fiabilité',v)+'</tr>'}).join('');s.push(st);
+    return `<h2>${t}</h2><table><thead><tr><th>Pièce</th><th>Lien</th><th class="n">Quantité</th><th class="n">Prix CHF</th><th class="n">Total CHF</th><th>Fiabilité</th></tr></thead><tbody>${r}</tbody><tfoot><tr>${td('','Sous-total')}<td></td><td></td><td></td>${td('CHF',f(st),'n')}<td></td></tr></tfoot></table>`}).join('')+'<p><b>Prix vu :</b> lu sur la page de la boutique. <b>Prix indicatif :</b> lu ailleurs que sur le lien, ou prix d\'appel. <b>Supposé :</b> estimation, aucun prix trouvé.</p>';
+  const T=s.reduce((a,b)=>a+b),H=P.reduce((a,p)=>a+(n*p[1]+c*p[2])*p[3],0);
+  $('total').textContent='CHF '+Math.round(T);$('sans').textContent='CHF '+Math.round(T-s[3]);
+  $('heures').textContent=Math.round(H)+' h, '+(H/24).toFixed(1).replace('.',',')+' jours';
+  $('pieces').textContent=6*n+c;
+  $('impression').innerHTML='<table><thead><tr><th>Pièce</th><th class="n">Nombre</th><th class="n">Temps, l\'unité</th><th class="n">Grammes, l\'unité</th></tr></thead><tbody>'+P.map(p=>'<tr>'+td('Pièce',p[0])+td('Nombre',n*p[1]+c*p[2],'n')+td('Temps',h(p[3]),'n')+td('Grammes',p[4].toFixed(0),'n')+'</tr>').join('')+'</tbody></table>';
+  document.querySelectorAll('#raccourcis button').forEach(b=>b.setAttribute('aria-pressed',+b.textContent===n));
+}
+$('raccourcis').innerHTML=[1,4,8,14].map(x=>`<button type="button">${x}</button> `).join('');
+$('raccourcis').onclick=e=>{if(e.target.tagName==='BUTTON'){$('n').value=e.target.textContent;dessine()}};
+$('n').oninput=dessine;
+dessine();
+}
+</script>
+</body>
+</html>
