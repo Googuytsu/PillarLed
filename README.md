@@ -26,7 +26,8 @@ Deux usages : décoration et lumière d'ambiance de soirée. Chaque type de modu
 | Plexi amovible | Modélisé, cadre à essayer |
 | Module strobe | Concept 3D, électronique à concevoir |
 | Module et socle | Modélisés, à corriger avant impression |
-| Programme des puces et page web | À écrire |
+| Page web du socle | Première version, avec faux modules et faux son |
+| Programme des puces | À écrire |
 
 ## Essayer le visualiseur
 
@@ -35,6 +36,10 @@ Ouvrir `visualiseur/colonne-audio.html` dans Chrome ou Edge, avec une connexion 
 Onze presets : Barres, Flux, Plasma, Totem, Ondes, Orbite, Feu, Pluie, Hélice, Lave et Ambiance.
 
 La grille « Composer la forme » permet de glisser les modules LED et strobe où l'on veut, sur 8 × 6 cases. La page estime alors l'effort dans chaque loquet, le poids et le nombre d'arrivées de courant. C'est une estimation du poids seul, sans choc ni vibration. Le bouton « Plexi sablé » simule une plaque diffusante devant les LED.
+
+## Essayer la page web du socle
+
+Ouvrir `interface/index.html` dans un navigateur, sans internet. L'onglet « Essai » remplace le matériel : on y accroche des modules, et la forme se met à jour toute seule.
 
 ## Voir les pièces
 
@@ -93,6 +98,8 @@ Faire vérifier l'électricité par une personne qualifiée avant tout usage en 
 ## Dossiers
 
 - `visualiseur` : la colonne 3D et les pièces, dans le navigateur
+- `interface` : la page web que servira le socle
+- `docs/architecture.html` : qui fait quoi, messages entre le socle et les modules, bibliothèques
 - `modele-3d/module` : colonne complète, socle et module ouvert
 - `modele-3d/attache-loquet` : le loquet, sur quatre modules, le dos détachable et le pied modulaire
 - `modele-3d/plexi-amovible` : cadre, cerclage à clips et plaque de plexi

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Tanguy Genier">
+<title>PillarLed : architecture</title>
+<style>
+:root{color-scheme:dark;--bg:#17120f;--ink:#f6efe4;--soft:#c3b5a5;--line:#4a3c33}
+*{box-sizing:border-box}body{margin:0 auto;max-width:820px;padding:24px 16px 60px;background:var(--bg);color:var(--ink);font:16px/1.55 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+h1{font-size:30px;line-height:1.15;margin:0 0 8px}h2{font-size:21px;margin:36px 0 10px}h1+p{color:var(--soft)}a{color:#ffb3a7}
+.t,pre{overflow-x:auto}pre{background:#2a211c;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:600}li{margin:4px 0}
+</style>
+</head>
+<body>
+<h1>PillarLed : architecture</h1>
+<p>24 décembre 2026 · Tanguy Genier</p>
+<p>Le maître écoute le son et envoie 50 fois par seconde un petit résumé du rythme. Chaque module calcule sa part de l'image. Rien n'est encore testé sur du matériel : les chiffres viennent de sources ou de calculs.</p>
+<p>La première version ne gère que les modules LED. Le strobe viendra en deuxième partie.</p>
+<h2>Qui fait quoi</h2>
+<pre><code>Téléphone       --Wi-Fi : page, réglages, clip préparé--&gt;      Maître (ESP32)
+Micro INMP441   --I2S--&gt;                                       Maître (ESP32)
+Maître          --ESP-NOW à tous : rythme, état, plan, clip--&gt; Modules LED (ESP32-C3)
+Module          --un fil par côté--&gt;                           Module voisin
+</code></pre>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Choix</th>
+<th>Raison</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Les modules calculent l'image</td>
+<td>Le rythme pèse environ 82 octets par envoi. L'image de 14 modules en pèse 10 752 en RVB.</td>
+</tr>
+<tr>
+<td>Le maître reste point d'accès, sur un canal fixe</td>
+<td>S'il rejoignait la box de la maison, elle lui imposerait son canal et les modules le perdraient.</td>
+</tr>
+<tr>
+<td>Le maître envoie à tous, sans liste de destinataires</td>
+<td>ESP-NOW limite les destinataires déclarés à 20. L'envoi à tous évite cette limite, mais n'a pas d'accusé de réception.</td>
+</tr>
+<tr>
+<td>La page tient en un seul fichier</td>
+<td>Elle marche sans internet.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Reconnaître la forme</h2>
+<p>Le maître demande à un module d'abaisser un fil, puis les autres disent lequel de leurs côtés l'a vu.</p>
+<ol>
+<li>Chaque module s'annonce par radio avec son adresse et son type.</li>
+<li>Le maître lui prête un numéro court.</li>
+<li>Pour chaque module, il teste le haut puis la droite. Ces deux côtés suffisent, car un joint relie toujours un haut à un bas, ou une droite à une gauche.</li>
+<li>Il place les modules sur la grille et envoie le plan à tous, page comprise.</li>
+<li>Il recommence quand un module arrive, redémarre ou se tait plus de 3 secondes. Il revérifie aussi toutes les 10 secondes, car deux groupes déjà allumés qu'on rapproche n'annoncent rien.</li>
+</ol>
+<p>À 30 ms par côté, 14 modules prennent environ 0,85 s. Si deux groupes ne se touchent pas, leur écart reste inconnu : les fils ne voient que les voisins directs.</p>
+<p><strong>Câblage.</strong> Le haut d'un module touche le bas de son voisin, la droite touche la gauche. Une résistance de 1 kΩ sur chaque fil protège les puces en cas d'erreur. Les sorties sont en drain ouvert : elles tirent vers 0 V ou lâchent, jamais vers 3,3 V. Il faut aussi une masse commune, c'est-à-dire que les 0 V de tous les modules soient reliés.</p>
+<h2>Garder tous les modules d'accord</h2>
+<p>Si chaque module tirait ses propres nombres au hasard, le feu ou la pluie se couperaient aux jointures.</p>
+<ul>
+<li><strong>Hasard partagé.</strong> Il est calculé à partir d'une graine, du numéro de temps et de la position. Même entrée, même résultat partout.</li>
+<li><strong>Paquets perdus.</strong> Chaque envoi répète les 3 mesures précédentes.</li>
+<li><strong>Rattrapage.</strong> Le maître envoie la phase des presets qui tournent (Plasma, Orbite, Hélice, Lave). Flux, Feu, Pluie et Ondes oublient seuls leur passé en quelques secondes.</li>
+</ul>
+<p>Le C3 a un seul cœur et pas de calcul flottant matériel. Les presets seront réécrits en entiers et tables de sinus, puis mesurés un par un.</p>
+<h2>Messages ESP-NOW</h2>
+<p>Tous commencent par 8 octets : signature, version, type, numéro du boîtier, numéro d'envoi. Les tailles sont une première estimation.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Sens</th>
+<th>Quand</th>
+<th>Contenu</th>
+<th>Taille</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BONJOUR</td>
+<td>module vers maître</td>
+<td>chaque seconde</td>
+<td>type, version, révision du plan, durée allumé, réduction de lumière</td>
+<td>16 o</td>
+</tr>
+<tr>
+<td>SONDE</td>
+<td>maître vers tous</td>
+<td>détection</td>
+<td>module, côté à abaisser</td>
+<td>10 o</td>
+</tr>
+<tr>
+<td>VU</td>
+<td>module vers maître</td>
+<td>après SONDE</td>
+<td>côté qui a vu le signal</td>
+<td>11 o</td>
+</tr>
+<tr>
+<td>PLAN</td>
+<td>maître vers tous</td>
+<td>au changement, puis chaque seconde</td>
+<td>largeur, hauteur, puis adresse, numéro, x, y et type de chaque module</td>
+<td>152 o pour 14</td>
+</tr>
+<tr>
+<td>TEMPO</td>
+<td>maître vers tous</td>
+<td>50 par seconde</td>
+<td>temps, phase, 4 mesures de 16 bandes, temps fort, silence</td>
+<td>82 o</td>
+</tr>
+<tr>
+<td>ETAT</td>
+<td>maître vers tous</td>
+<td>au changement, puis 4 par seconde</td>
+<td>preset, couleurs, vitesse, luminosité, effet, clip, graine</td>
+<td>30 o</td>
+</tr>
+<tr>
+<td>CLIP_BLOC</td>
+<td>maître vers tous</td>
+<td>chargement</td>
+<td>clip, position, 4 images d'une case</td>
+<td>1 040 o au plus</td>
+</tr>
+<tr>
+<td>CLIP_MANQUE</td>
+<td>module vers maître</td>
+<td>fin du chargement</td>
+<td>blocs absents</td>
+<td>250 o au plus</td>
+</tr>
+</tbody>
+</table></div>
+<p>TEMPO occuperait environ 8 % du temps d'antenne à 1 Mbit/s, le débit par défaut (calcul). ESP-NOW ne chiffre pas les envois à tous : une personne équipée pourrait changer l'ambiance à distance.</p>
+<h2>Quand quelque chose disparaît</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Panne</th>
+<th>Réaction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plus de TEMPO depuis 1 s</td>
+<td>Le module passe en Ambiance, en fondu</td>
+</tr>
+<tr>
+<td>Téléphone fermé ou parti</td>
+<td>Rien ne change, le maître garde les réglages</td>
+</tr>
+<tr>
+<td>Coupure de courant</td>
+<td>Les réglages reviennent</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Images et vidéos</h2>
+<p>Le navigateur prépare, les modules rejouent. Le direct est écarté : Espressif mesure environ 214 kbit/s en ESP-NOW en milieu ouvert, au débit par défaut.</p>
+<p>Hypothèses : 10 s, 12 images par seconde, 256 couleurs par clip, soit 1 octet par pixel.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Forme</th>
+<th>Direct en RVB</th>
+<th>Direct en 256 couleurs</th>
+<th>Clip complet</th>
+<th>Envoi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 modules</td>
+<td>295 kbit/s</td>
+<td>98 kbit/s</td>
+<td>120 Kio</td>
+<td>5 s</td>
+</tr>
+<tr>
+<td>8 modules</td>
+<td>590 kbit/s</td>
+<td>197 kbit/s</td>
+<td>240 Kio</td>
+<td>9 s</td>
+</tr>
+<tr>
+<td>14 modules sans trou</td>
+<td>1 032 kbit/s</td>
+<td>344 kbit/s</td>
+<td>420 Kio</td>
+<td>16 s</td>
+</tr>
+<tr>
+<td>14 modules, grand donut 5 × 4</td>
+<td>1 475 kbit/s</td>
+<td>492 kbit/s</td>
+<td>600 Kio</td>
+<td>23 s</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Marge de 4 pixels.</strong> Zoom, tremblement et vague prennent des pixels chez le voisin. Chaque module garde donc 24 × 24 pixels, soit 67,5 Kio pour 10 s.</li>
+<li><strong>Un seul envoi pour tous.</strong> Chaque module copie ce qui le concerne, puis réclame les blocs manquants.</li>
+<li><strong>Clip complet dans la mémoire flash du maître.</strong> Il le renvoie à un module ajouté ou après une coupure. Si la forme change de taille, la page doit refaire le clip.</li>
+</ul>
+<p>La mémoire vive libre du C3 une fois la radio lancée reste à mesurer. Si 67,5 Kio ne passent pas, réduire à 6 s.</p>
+<h2>Micro</h2>
+<p>L'INMP441 donne -26 dBFS à 94 dB, donc -40 dBFS à 80 dB et -20 dBFS à 100 dB. Les crêtes montent souvent 10 à 20 dB plus haut (ordre de grandeur, à mesurer) et peuvent approcher les 120 dB où le micro sature.</p>
+<ul>
+<li>L'alerte part à -3 dBFS de crête. La sensibilité ne corrige pas une saturation : il faut éloigner ou abriter le micro.</li>
+<li>Le mode automatique suit la crête récente et se fige sous le seuil de silence.</li>
+<li>Réglage de départ : 32 kHz, 2 048 points, une mesure toutes les 20 ms, 16 bandes de 40 Hz à 14 kHz.</li>
+</ul>
+<h2>Limite de courant</h2>
+<p>256 LED en blanc à fond demanderaient environ 15 A, à 60 mA par LED (valeur courante). Le programme vise 1,6 A pour les LED, repos compris, car le convertisseur de 2 A alimente aussi la puce.</p>
+<p>Un module qui baisserait seul sa lumière serait plus sombre que ses voisins. Chacun annonce donc sa réduction, et le maître applique la plus forte à tous. Chaque module garde sa propre limite en secours.</p>
+<p>C'est une estimation, pas une protection. Le convertisseur limité, le fusible et la coupure thermique restent indispensables.</p>
+<h2>Bibliothèques</h2>
+<p>Versions relevées le 24 décembre 2026 dans les dépôts des projets.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Outil</th>
+<th>Version</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/espressif/arduino-esp32/releases">arduino-esp32</a></td>
+<td>3.3.13</td>
+<td>base, Wi-Fi, ESP-NOW, I2S, LittleFS, Preferences</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ESP32Async/ESPAsyncWebServer">ESPAsyncWebServer</a></td>
+<td>3.12.1</td>
+<td>page, dépôt de fichiers, WebSocket</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ESP32Async/AsyncTCP">AsyncTCP</a></td>
+<td>3.6.1</td>
+<td>nécessaire à la précédente</td>
+</tr>
+<tr>
+<td><a href="https://github.com/FastLED/FastLED/releases">FastLED</a></td>
+<td>3.10.10</td>
+<td>LED et limite de courant</td>
+</tr>
+<tr>
+<td><a href="https://github.com/bblanchon/ArduinoJson/releases">ArduinoJson</a></td>
+<td>7.4.3</td>
+<td>messages entre la page et le maître</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kosme/arduinoFFT">arduinoFFT</a></td>
+<td>2.0.4</td>
+<td>son vers fréquences</td>
+</tr>
+</tbody>
+</table></div>
+<p>La 4.0.0 d'arduino-esp32 existe, mais ESPAsyncWebServer n'annonce que les versions 2.x et 3.x. Compiler maître et modules avec la même version : les paquets de plus de 250 octets demandent ESP-NOW 2.0 des deux côtés.</p>
+<h2>Page et maître</h2>
+<p>La page parle à un objet qui a toujours les mêmes fonctions, <code>envoyer()</code> et <code>recevoir()</code>. Aujourd'hui c'est un faux maître en JavaScript, plus tard le vrai. Réglages et état passent par WebSocket en JSON, niveaux du son par WebSocket en binaire 25 fois par seconde, clip par envoi HTTP.</p>
+<h2>Étapes à tester</h2>
+<ol>
+<li><strong>Page seule</strong>, <code>interface/index.html</code>. Tu écris le preset « À toi ».</li>
+<li><strong>Micro sur le maître</strong>, niveaux dans le moniteur série. Tu écris le calcul de la moyenne et de la crête.</li>
+<li><strong>Page servie par le maître</strong>, vrai vu-mètre, réglages gardés après une coupure.</li>
+<li><strong>Un module LED</strong>, limite de courant, puis Barres. Tu écris la fonction qui passe de x, y au numéro de LED.</li>
+<li><strong>ESP-NOW</strong> avec un module, puis on débranche le maître et on regarde.</li>
+<li><strong>Deux modules</strong>, fils et plan.</li>
+<li><strong>Clip</strong>, puis effets.</li>
+<li><strong>Strobe</strong>, en deuxième partie.</li>
+</ol>
+<h2>Strobe, pour plus tard</h2>
+<p>Il s'allume et s'éteint depuis la page, qui n'a pas besoin de rester ouverte. Il s'arrête si le maître disparaît et reste éteint après une coupure de courant.</p>
+<p>Le module refuse tout flash à moins de 250 ms du précédent, et plusieurs strobes flashent ensemble. Quatre flashs par seconde est un maximum recommandé, pas un seuil sans danger : l'Epilepsy Society situe le risque entre 3 et 60 par seconde.</p>
+<h2>Sources</h2>
+<ul>
+<li><a href="https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32c3/api-reference/network/esp_now.html">ESP-NOW, documentation Espressif</a></li>
+<li><a href="https://docs.espressif.com/projects/espressif-esp-faq/en/latest/application-solution/esp-now.html">ESP-NOW, FAQ Espressif</a></li>
+<li><a href="https://microcontroller-course.web.cern.ch/Project_Material/resources/INMP441.pdf">INMP441, fiche technique</a></li>
+<li><a href="https://epilepsysociety.org.uk/sites/default/files/2025-04/PhotosensitiveepilepsyApril2025.pdf">Photosensitive epilepsy, Epilepsy Society, avril 2025</a></li>
+</ul>
+</body>
+</html>
