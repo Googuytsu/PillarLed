@@ -25,7 +25,7 @@ assembly "Attache quatre côtés" {
   frame f_t3 = place(origin: [-1 * (80.1 + ecart / 2), 0, 1 * (80.1 + ecart / 2)], z: [0, 0, 1], x: [1, 0, 0])
   frame f_t4 = place(origin: [1 * (80.1 + ecart / 2), 0, 1 * (80.1 + ecart / 2)], z: [0, 0, 1], x: [1, 0, 0])
   frame f_seul = place(origin: [215 + ecart / 2, -36, 40], z: [0, -1, 0], x: [0, 0, 1])
-  frame f_vis = place(origin: [215 + ecart / 2, -62, 40], z: [0, -1, 0], x: [0, 0, 1])
+  frame f_vis = place(origin: [215 + ecart / 2, -72, 40], z: [0, -1, 0], x: [0, 0, 1])
   joint j_t1_dos = fixed(f_t1, t1_dos.base, same_way: true)
   joint j_t1_coque = fixed(f_t1, t1_coque.base, same_way: true)
   joint t1_a = revolute(t1_dos.axe_a, t1_l[0].base, same_way: true, limit: 0..180 deg, at: tour)

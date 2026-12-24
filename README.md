@@ -8,7 +8,7 @@ Des panneaux LED qui s'assemblent comme des briques et réagissent au son.
 
 Chaque module est un carré de 16 cm avec 16 × 16 LED. On les assemble en colonne, en mur, en donut ou en toute autre forme, et l'ensemble devient un seul écran. Quand on ajoute un module, l'animation s'étend dessus, sans réglage.
 
-1. **On accroche.** Chaque module porte deux loquets tournants, en haut et à droite, et reçoit ceux de ses voisins en bas et à gauche. Aucune pièce à perdre.
+1. **On accroche.** Chaque module porte deux loquets tournants, en haut et à droite, et reçoit ceux de ses voisins en bas et à gauche. La griffe passe sous une peau de 3 mm du voisin et s'accroche derrière. Aucune pièce à perdre.
 2. **Ils se reconnaissent.** Chaque module a sa puce et repère ses voisins par un fil de données sur chaque côté. Le système en déduit la forme et le nombre de LED.
 3. **Ça bouge avec la musique.** Un socle écoute le son et envoie le rythme à tous les modules. Chacun calcule sa part de l'image.
 4. **On règle depuis le téléphone.** Le socle ouvre une page web en Wi-Fi : preset, couleurs, luminosité.
@@ -21,6 +21,7 @@ Deux usages : décoration et lumière d'ambiance de soirée. Chaque type de modu
 |---|---|
 | Visualiseur audio-réactif | Utilisable |
 | Loquet quatre côtés | Modélisé, essai à imprimer |
+| Pied modulaire | Modélisé, à imprimer après l'essai du loquet |
 | Plexi amovible | Modélisé, cadre à essayer |
 | Module strobe | Concept 3D, électronique à concevoir |
 | Module et socle | Modélisés, à corriger avant impression |
@@ -36,21 +37,29 @@ La grille « Composer la forme » permet de glisser les modules LED et strobe o�
 
 ## Voir les pièces
 
-Ouvrir `visualiseur/pieces.html`, avec une connexion internet. On y choisit, isole ou masque chaque pièce de l'attache, du plexi et du strobe. La vue Imprimante pose les pièces sur le plateau d'une Elegoo Neptune 3 Pro (225 × 225 × 280 mm) pour juger de leur taille.
+Ouvrir `visualiseur/pieces.html`, avec une connexion internet. On y choisit, met en solo ou masque chaque pièce de l'attache, du pied, du plexi, du strobe et de l'imprimante. Un curseur coupe les pièces pour voir l'intérieur. La vue Imprimante pose les pièces sur le plateau d'une Elegoo Neptune 3 Pro (225 × 225 × 280 mm) pour juger de leur taille.
 
 ## Imprimer l'essai du loquet
 
-Fichiers dans `stl/attache-loquet`, en PETG, sans supports, avec une vis M3 × 8 à tête fraisée.
+Fichiers dans `stl/attache-loquet`, en PETG, sans supports, avec une vis M3 × 16 à tête fraisée.
 
 - `loquet.stl` : 5 parois, 100 %.
 - `essai_loquet.stl` et `essai_voisin.stl` : 4 parois, 25 %.
 
+## Le pied
+
+`stl/attache-loquet/pied_modulaire.stl` : un pied par module posé au sol, côte à côte sous un mur ou un donut. PETG, 4 parois, 20 %. Coller dessous deux fers plats de 40 × 10 mm coupés à 150 mm.
+
+Sur un seul pied, une colonne de quatre modules bascule avec une poussée d'environ 5 N en haut, soit le poids de 500 g. En soirée, la fixer aussi à la scène ou à un mur.
+
 ## Matériel prévu par module
+
+Liens d'achat : `docs/composants.md`.
 
 - Matrice WS2812B souple 16 × 16, 5 V
 - ESP32-C3 SuperMini
 - Convertisseur 24 V vers 5 V
-- Connecteurs magnétiques à contacts, un par côté
+- Contacts à ressort sans aimant, un jeu par côté
 
 Le socle contient un ESP32, un micro INMP441 et l'arrivée 24 V.
 
@@ -61,7 +70,7 @@ Le modèle actuel n'est pas prêt à être construit.
 - **Surchauffe :** ajouter une coupure thermique et un convertisseur limité à environ 2 A dans chaque module.
 - **Surtension :** choisir un convertisseur acceptant au moins 36 V en entrée et protéger le circuit 5 V. Débrancher avant d'empiler.
 - **Attache :** intégrer le nouveau loquet. Les verrous du modèle actuel ne retiennent pas vers le haut.
-- **Taille :** 4 modules au plus par socle, en colonne. Les autres formes demandent un socle large ou une fixation murale, et une alimentation adaptée.
+- **Taille :** 4 modules au plus par socle, en colonne. Les autres formes demandent un pied par module au sol ou une fixation murale, et une alimentation adaptée.
 - **Flashs :** 4 par seconde au plus, sur de courtes durées, avec un avertissement à l'entrée. Ils peuvent déclencher une crise d'épilepsie.
 - **Puissance :** limité à 10 W, un module LED éclaire doucement. Le strobe a sa propre alimentation, un circuit qui limite chaque flash et une coupure thermique, à faire concevoir ou vérifier par un électronicien.
 - **Stabilité :** le strobe prend la place du quatrième module LED. Son poids en hauteur demande de revérifier le socle.
@@ -72,10 +81,11 @@ Faire vérifier l'électricité par une personne qualifiée avant tout usage en 
 
 - `visualiseur` : la colonne 3D et les pièces, dans le navigateur
 - `modele-3d/module` : colonne complète, socle et module ouvert
-- `modele-3d/attache-loquet` : le loquet, sur quatre modules
+- `modele-3d/attache-loquet` : le loquet, sur quatre modules, et le pied modulaire
 - `modele-3d/plexi-amovible` : cadre, cerclage à clips et plaque de plexi
 - `modele-3d/attaches` : les premières attaches, écartées
 - `docs/prompt-interface-web.md` : consigne pour créer l'interface web de la puce
+- `docs/composants.md` : liens d'achat
 - `stl` : pièces pour un slicer ou Blender, en millimètres
 
 Les fichiers de `modele-3d` sont écrits en Partdown, un langage de CAO en texte, pour l'éditeur 3D Builds.

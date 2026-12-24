@@ -50,7 +50,7 @@ aside small{color:var(--soft);font-size:14px}
   <canvas id="scene" aria-label="Assemblage de modules LED en 3D, à faire tourner"></canvas>
   <h1>PillarLed en direct</h1>
   <p id="etat" role="status">Démo silencieuse. Choisis une source de son.</p>
-  <a id="versPieces" href="pieces.html">Voir les pièces</a>
+  <a id="versPieces" href="pieces.html">Voir et choisir chaque pièce</a>
 </div>
 <aside>
   <h2>Composer la forme</h2>
@@ -422,7 +422,7 @@ function bilan(cases, res) {
     else titre = 'Les loquets devraient tenir le poids.';
     if (maxi > 0.5) dit.push(`Effort le plus fort dans un loquet : environ ${Math.round(maxi)} N, pour une limite prudente de ${MAXI} N.`);
     if (haut > 4) dit.push('Plus de 4 modules de haut : à fixer au mur, le socle ne suffit plus.');
-    if (new Set(bas).size > 1) dit.push('Il faut un socle large, à dessiner : le pied actuel porte une seule colonne.');
+    if (new Set(bas).size > 1) dit.push('Prévois un pied modulaire sous chaque module posé au sol, et une fixation en public.');
   }
   if (cases.length) {
     dit.push(`${leds} module${leds > 1 ? 's' : ''} LED, soit ${(leds * 256).toLocaleString('fr-FR')} pixels${st ? `, et ${st} strobe` : ''}. Environ ${nb(kg)} kg.`);
@@ -459,9 +459,9 @@ const secteur = new THREE.Shape();             // griffe de 150 degrés et moyeu
 const A = 75 * Math.PI / 180;
 secteur.moveTo(0.24 * Math.cos(A), -0.24 * Math.sin(A)); secteur.absarc(0, 0, 0.24, -A, A, false); secteur.absarc(0, 0, 0.115, A, Math.PI * 2 - A, false);
 const formeLoquet = new THREE.ExtrudeGeometry(secteur, { depth: 0.022, bevelEnabled: false, curveSegments: 24 });
-const geoDos = [...LOQUETS, ...PLACES].map(([x, y]) => rond(x, y, 0.246)), geoCorps = new THREE.BoxGeometry(T - 0.012, T - 0.012, 0.36);
+const geoDos = LOQUETS.map(([x, y]) => rond(x, y, 0.246)), geoPeau = PLACES.map(([x, y]) => rond(x, y, 0.262)), peau = mat(0xe6dfd0), geoCorps = new THREE.BoxGeometry(T - 0.012, T - 0.012, 0.36);
 const geoDalle = new THREE.BoxGeometry(1.594, 1.594, 0.03), geoFace = new THREE.PlaneGeometry(1.6, 1.6);
-const geoPrise = new THREE.BoxGeometry(0.06, 0.18, 0.05), geoVis = new THREE.CircleGeometry(0.03, 20);
+const geoPrise = new THREE.BoxGeometry(0.21, 0.09, 0.05), geoVis = new THREE.CircleGeometry(0.03, 20);
 // Façade : un shader par module, qui lit son carré de 16 x 16 dans l'image commune.
 const commun = { led: { value: verre }, plexi: { value: 0 }, flou: { value: 0.8 } };
 const facadeMat = (x, y) => new THREE.ShaderMaterial({
@@ -490,9 +490,10 @@ function module3D(x, y, type, dessus, dedans) {
     const p = new THREE.Mesh(geoDalle, dalle); p.position.z = 0.196; p.visible = plexi; g.add(p); plaques.push(p);
     const d = new THREE.Group(); d.rotation.y = Math.PI; d.position.z = -0.181; g.add(d);
     for (const q of geoDos) d.add(new THREE.Mesh(q, creux));
+    for (const q of geoPeau) { const m = new THREE.Mesh(q, peau); m.position.z = 0.03; d.add(m); }   // la griffe du voisin passe dessous
     LOQUETS.forEach(([lx, ly], k) => {
       const l = new THREE.Group(); l.position.set(lx, ly, 0.004); l.add(new THREE.Mesh(formeLoquet, corail));
-      const a = new THREE.Mesh(geoPrise, corail); a.position.set(0.16, 0, 0.045); l.add(a); const v = new THREE.Mesh(geoVis, acier); v.position.z = 0.024; l.add(v);
+      const a = new THREE.Mesh(geoPrise, corail); a.position.set(0, 0, 0.045); l.add(a); const v = new THREE.Mesh(geoVis, acier); v.position.z = 0.024; l.add(v);
       const ferme = k === 0 ? Math.PI / 2 : 0, cible = ferme + (dessus[k] ? 0 : Math.PI); l.rotation.z = ferme + Math.PI; d.add(l); loquets.push({ l, cible });
     });
   }

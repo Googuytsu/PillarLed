@@ -5,25 +5,30 @@ part "Dos du module" {
   made by print(walls: 4, infill: 25)
   or made by print(process: "SLS"), material "PA12"
   param jeu: length = 0.3 in 0.15..0.5 "Jeu autour du loquet"
-
   sketch plan on xz(24) { carre = rect(160.2, 160.2) }
   plaque = extrude(plan, 12)
-  // Creux du disque : 2 loquets du module, et 2 places pour ceux des voisins.
-  sketch creux_plan on xz(36) { c = repeat(circle(r: 24 + jeu), at: [[0, 66.1], [66.1, 0], [0, -94.1], [-94.1, 0]]) }
-  creux = cut(creux_plan, depth: 3.2)
-  // Rainure en anneau : la griffe y tourne et passe derrière l'îlot du voisin.
-  sketch anneau_plan on xz(36) { a = repeat(circle(r: 24 + jeu) - circle(r: 19 - jeu), at: [[0, 66.1], [66.1, 0], [0, -94.1], [-94.1, 0]]) }
-  anneau = cut(anneau_plan, depth: 8.2)
+  // Logement ouvert au dos : le loquet s'y pose et y tourne.
+  sketch creux_plan on xz(36) { c = repeat(circle(r: 24 + jeu), at: [[0, 66.1], [66.1, 0]]) }
+  creux = cut(creux_plan, depth: 6)
+  sketch anneau_plan on xz(36) { a = repeat(circle(r: 24 + jeu) - circle(r: 19 - jeu), at: [[0, 66.1], [66.1, 0]]) }
+  anneau = cut(anneau_plan, depth: 10.2)
   // Logement du moyeu, autour d'un axe imprimé.
   sketch moyeu_plan on xz(36) { m = repeat(circle(r: 11.5 + jeu) - circle(r: 4.5), at: [[0, 66.1], [66.1, 0]]) }
-  moyeu = cut(moyeu_plan, depth: 8.2)
-  // Crans : le loquet clique ouvert et fermé.
-  sketch crans_plan on xz(36) { n = repeat(circle(d: 2.6), at: [[0, 90.3], [0, 41.9], [0, -69.9], [0, -118.3], [90.3, 0], [41.9, 0], [-69.9, 0], [-118.3, 0]]) }
-  crans = cut(crans_plan, depth: 8.2)
+  moyeu = cut(moyeu_plan, depth: 10.2)
+  // Cran de rangement.
+  sketch crans_plan on xz(36) { n = repeat(circle(d: 2.6), at: [[0, 41.9], [41.9, 0]]) }
+  crans = cut(crans_plan, depth: 10.2)
   // Avant-trous des vis d'axe.
   sketch vis_plan on xz(36) { v = repeat(circle(d: 2.6), at: [[0, 66.1], [66.1, 0]]) }
-  avant_trous = cut(vis_plan, depth: 10.5)
-
+  avant_trous = cut(vis_plan, depth: 11.2)
+  // Fentes fermées au dos : la griffe du voisin passe SOUS une peau de 3 mm.
+  sketch fente_plan on xz(33) { f = repeat(circle(r: 24 + jeu), at: [[0, -94.1], [-94.1, 0]]) }
+  fente = cut(fente_plan, depth: 3)
+  // Rainure plus profonde : la griffe s'accroche aussi derrière l'îlot.
+  sketch rainure_plan on xz(33) { r = repeat(circle(r: 24 + jeu) - circle(r: 19 - jeu), at: [[0, -94.1], [-94.1, 0]]) }
+  rainure = cut(rainure_plan, depth: 7.2)
+  sketch crans_v_plan on xz(33) { n = repeat(circle(d: 2.6), at: [[0, -69.9], [-69.9, 0]]) }
+  crans_v = cut(crans_v_plan, depth: 7.2)
   frame print_bed = place(plaque.start, at: [0, 0])
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame axe_a = place(origin: [0, -36, 66.1], z: [0, -1, 0], x: [0, 0, -1])

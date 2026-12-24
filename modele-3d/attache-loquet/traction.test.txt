@@ -8,22 +8,22 @@
  ],
  "partMaterial": "PETG",
  "madeFor": {
-  "loads": "source=df7hdgt2166136261;axis=z;parts=igkh2,8,0 k2ivo,9,0 wjmpn,4,0 y2kco,4,0;seul.cran=0.65;#=c3rr5",
+  "loads": "source=dvf8lcr2166136261;axis=z;parts=igkh2,8,0 k2ivo,9,0 wjmpn,4,0 y2kco,4,0;seul.cran=0.65;#=lf9mc8",
   "strength": "formed=",
-  "answer": "source=df7hdgt2166136261;axis=z;solid=833057245;strength=3629933458;up=[1,0,0];asked=3498123761;seconds=5"
+  "answer": "source=dvf8lcr2166136261;axis=z;solid=2100702362;strength=3629933458;up=[1,0,0];asked=1070364772;seconds=6"
  },
  "partBox": [
-  [-11.5,-23.18,-8],
+  [-11.5,-23.18,-9.8],
   [24.65,23.18,5]
  ],
  "partUp": [1,0,0],
- "down": [0,0,-1],
+ "down": [-1,0,0],
  "seconds": 2,
  "clamps": [
   {
    "name": "Axe du module",
    "faces": [
-    "axe hole [0,0,-1] from [-4.75,-4.75,-8] to [4.75,4.75,-3] 0t7z-lpm3-165-@sqbl"
+    "axe hole [0,0,-1] from [-4.75,-4.75,-9.8] to [4.75,4.75,-5.7] 0t7z-lpm3-135-@sqbl"
    ]
   }
  ],
@@ -31,7 +31,7 @@
   {
    "name": "Voisin qui tire",
    "faces": [
-    "griffe concave [0,0,1] from [4.92,-18.35,-8] to [19,18.35,-3] 0t7z-lpm3-48-@p322"
+    "griffe concave [0,0,1] from [4.92,-18.35,-9.8] to [19,18.35,-5.7] 0t7z-lpm3-39-@p322"
    ],
    "newtons": [100,0,0]
   }

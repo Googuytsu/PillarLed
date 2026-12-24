@@ -1,0 +1,34 @@
+partdown 2
+part "Pied modulaire" {
+  material "PETG"
+  color "#cfc3ab"
+  made by print(walls: 4, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  param jeu: length = 0.3 in 0.15..0.5 "Jeu autour du loquet"
+  // Bloc qui porte le module, même largeur : les pieds se mettent côte à côte.
+  sketch bloc_plan on xz { b = rect(160.2, 56, center: [0, 52.1]) }
+  bloc = extrude(bloc_plan, 36)
+  // Semelle profonde, devant et derrière, contre le basculement.
+  sketch semelle_plan on xy(24.1) { s = rect(160.2, 210, center: [0, -13], corner: 14) }
+  semelle = extrude(semelle_plan, 14)
+  // Logement ouvert au dos : le loquet s'y pose et y tourne.
+  sketch creux_plan on xz(36) { c = repeat(circle(r: 24 + jeu), at: [[0, 66.1]]) }
+  creux = cut(creux_plan, depth: 6)
+  sketch anneau_plan on xz(36) { a = repeat(circle(r: 24 + jeu) - circle(r: 19 - jeu), at: [[0, 66.1]]) }
+  anneau = cut(anneau_plan, depth: 10.2)
+  // Logement du moyeu, autour d'un axe imprimé.
+  sketch moyeu_plan on xz(36) { m = repeat(circle(r: 11.5 + jeu) - circle(r: 4.5), at: [[0, 66.1]]) }
+  moyeu = cut(moyeu_plan, depth: 10.2)
+  // Cran de rangement.
+  sketch crans_plan on xz(36) { n = repeat(circle(d: 2.6), at: [[0, 41.9]]) }
+  crans = cut(crans_plan, depth: 10.2)
+  // Avant-trous des vis d'axe.
+  sketch vis_plan on xz(36) { v = repeat(circle(d: 2.6), at: [[0, 66.1]]) }
+  avant_trous = cut(vis_plan, depth: 11.2)
+  // Deux fers plats 40 x 10 mm, coupés à 150 mm, collés par-dessous.
+  sketch lest_plan on semelle.bottom { l = rect(150.6, 40.6, center: [0, 88]) + rect(150.6, 40.6, center: [0, -58]) }
+  lest = cut(lest_plan, depth: 10.2)
+  frame print_bed = place(semelle.bottom, at: [0, 13])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame axe_a = place(origin: [0, -36, 66.1], z: [0, -1, 0], x: [0, 0, -1])
+}

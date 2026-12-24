@@ -1,0 +1,39 @@
+{
+ "title": "Arrachement loquet",
+ "format": "3.146",
+ "target": 2,
+ "body": "seul",
+ "inputs": [
+  "seul.cran"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=dvf8lcr2166136261;axis=z;parts=igkh2,8,0 k2ivo,9,0 wjmpn,4,0 y2kco,4,0;seul.cran=0.65;#=lf9mc8",
+  "strength": "formed=",
+  "answer": "source=dvf8lcr2166136261;axis=z;solid=2100702362;strength=3629933458;up=[1,0,0];asked=2437662329;seconds=6"
+ },
+ "partBox": [
+  [-11.5,-23.18,-9.8],
+  [24.65,23.18,5]
+ ],
+ "partUp": [1,0,0],
+ "down": [-1,0,0],
+ "seconds": 2,
+ "clamps": [
+  {
+   "name": "Moyeu vissé",
+   "faces": [
+    "moyeu flat [0,0,-1] from [-11.5,-11.5,-9.8] to [11.5,11.5,-9.8] 0t7z-lpm3-65-@ltp4"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Peau du voisin",
+   "faces": [
+    "bosse flat [0,0,1] from [2.98,-23.18,-3.3] to [24.65,23.18,-3.3] 0t7z-lpm3-56-@5e4b"
+   ],
+   "newtons": [0,0,-50]
+  }
+ ]
+}
