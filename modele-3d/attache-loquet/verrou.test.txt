@@ -1,0 +1,37 @@
+{
+ "title": "Verrou poussé vers le haut",
+ "format": "3.146",
+ "target": 2,
+ "body": "t1_cadre",
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=db528zf2166136261;axis=z;parts=igkh2,9,0 k2ivo,9,0 vdoyg,3,3 wjmpn,4,4 y2kco,4,4;vdoyg:contact=-79.9,79.9,-79.9,79.9,79.9,79.9,79.9,79.9 -23.9,-9.9,-23.9,-23.9,-23.9,-9.9,-9.9,-9.9 -79.9,79.9,-79.9,79.9,79.9,79.9,79.9,79.9;wjmpn:contact=-79.9,79.9,-79.9,-79.9,79.9,79.9,79.9,79.9,79.9,79.9 -23.9,-9.9,-9.9,-9.9,-9.9,-9.9,-9.9,-9.9,-9.9,-9.9 -79.9,79.9,-79.9,-79.9,79.9,79.9,79.9,79.9,79.9,79.9;y2kco:contact=-79.9,79.9,-79.9,-79.9,79.9,79.9,79.9,79.9,79.9,79.9 -23.9,-9.9,-23.9,-23.9,-23.9,-23.9,-14.5,-14.5,-14.5,-14.5 -79.9,79.9,-79.9,-79.9,79.9,79.9,79.9,79.9,79.9,79.9;wjmpn:material=PETG;igkh2:all=1dwd1yf/q2vm0t;k2ivo:all=1hd4iy0/sjiiyf;vdoyg:all=1ffx1pu/1ffx1pu;wjmpn:all=1j8vj9b/9wh14z;y2kco:all=1p4aoyw/8ba2cb;#=7mp2lc",
+  "touches": "0=1;0:wjmpn=1;1=1;1:y2kco=1",
+  "strength": "formed=",
+  "answer": "source=db528zf2166136261;axis=z;solid=2849785093;strength=4045620149;up=[0,0,1];asked=2837996100;seconds=10"
+ },
+ "partBox": [
+  [-79.9,-23.9,-79.9],
+  [79.9,-9.9,79.9]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "seconds": 2,
+ "clamps": [
+  {
+   "name": "Coque",
+   "faces": [
+    "nervures flat [0,1,0] from [-79.9,-9.9,-79.9] to [79.9,-9.9,79.9] 0t7z-lpm3-12-@nxer"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Dent du dos",
+   "faces": [
+    "verrou flat [0,0,1] from [46,-23.9,70] to [48,-17.2,70] 0t7z-kx01-100-g7d0-xeyl-@wq0o"
+   ],
+   "newtons": [0,0,-15]
+  }
+ ]
+}

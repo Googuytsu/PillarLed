@@ -1,0 +1,11 @@
+partdown 2
+part "Essai du clip, dos" {
+  material "PETG"
+  color "#efeae0"
+  made by print(walls: 5, infill: 60)
+  src = import("dos.part")
+  sketch zone on xz(5) { z = rect(56, 56, center: [53, 53]) }
+  morceau = cut(zone, outside: true)
+  frame print_bed = place(origin: [53, -36, 53], z: [0, -1, 0], x: [1, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

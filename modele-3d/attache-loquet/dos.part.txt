@@ -29,7 +29,24 @@ part "Dos du module" {
   rainure = cut(rainure_plan, depth: 7.2)
   sketch crans_v_plan on xz(33) { n = repeat(circle(d: 2.6), at: [[0, -69.9], [-69.9, 0]]) }
   crans_v = cut(crans_v_plan, depth: 7.2)
-  frame print_bed = place(plaque.start, at: [0, 0])
+  // Trous pour visser le dos au mur, tête noyée. Chacun met la vis qui va à son mur.
+  sketch trous_plan on xz(36.5) { t = repeat(circle(d: 4.5), at: [[67.9, 67.9], [-67.9, 67.9], [67.9, -67.9], [-67.9, -67.9]]) }
+  trous = cut(trous_plan, depth: 13)
+  sketch tetes_plan on xz(29) { t = repeat(circle(d: 9.6), at: [[67.9, 67.9], [-67.9, 67.9], [67.9, -67.9], [-67.9, -67.9]]) }
+  tetes = cut(tetes_plan, depth: 6)
+  // Quatre crochets rigides : la coque se pose dessus, sa barre derrière la tête.
+  sketch bas_d_plan on yz(30) { c = polygon([[-24.50, -56.00], [-14.50, -56.00], [-14.50, -47.80], [-15.50, -46.80], [-19.00, -46.80], [-19.00, -50.00], [-24.50, -50.00]]) }
+  bas_d = extrude(bas_d_plan, 20)
+  sketch bas_g_plan on yz(-50) { c = polygon([[-24.50, -56.00], [-14.50, -56.00], [-14.50, -47.80], [-15.50, -46.80], [-19.00, -46.80], [-19.00, -50.00], [-24.50, -50.00]]) }
+  bas_g = extrude(bas_g_plan, 20)
+  sketch haut_d_plan on yz(30) { c = polygon([[-24.50, 26.00], [-14.50, 26.00], [-14.50, 34.20], [-15.50, 35.20], [-19.00, 35.20], [-19.00, 32.00], [-24.50, 32.00]]) }
+  haut_d = extrude(haut_d_plan, 20)
+  sketch haut_g_plan on yz(-50) { c = polygon([[-24.50, 26.00], [-14.50, 26.00], [-14.50, 34.20], [-15.50, 35.20], [-19.00, 35.20], [-19.00, 32.00], [-24.50, 32.00]]) }
+  haut_g = extrude(haut_g_plan, 20)
+  // Dent du verrou : elle empêche le module de remonter.
+  sketch dent_plan on xz(17.2) { d = polygon([[38.00, 70.30], [47.50, 70.30], [47.50, 71.30], [45.00, 73.80], [38.00, 73.80]]) }
+  dent = extrude(dent_plan, 7.3)
+  frame print_bed = place(plaque.end, at: [0, 0])
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame axe_a = place(origin: [0, -36, 66.1], z: [0, -1, 0], x: [0, 0, -1])
   frame axe_b = place(origin: [66.1, -36, 0], z: [0, -1, 0], x: [-1, 0, 0])

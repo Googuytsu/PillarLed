@@ -21,6 +21,7 @@ Deux usages : décoration et lumière d'ambiance de soirée. Chaque type de modu
 |---|---|
 | Visualiseur audio-réactif | Utilisable |
 | Loquet quatre côtés | Modélisé, essai à imprimer |
+| Fixation murale | Modélisée, essai à imprimer |
 | Pied modulaire | Modélisé, à imprimer après l'essai du loquet |
 | Plexi amovible | Modélisé, cadre à essayer |
 | Module strobe | Concept 3D, électronique à concevoir |
@@ -37,11 +38,11 @@ La grille « Composer la forme » permet de glisser les modules LED et strobe o�
 
 ## Voir les pièces
 
-Ouvrir `visualiseur/pieces.html`, avec une connexion internet. On y choisit, met en solo ou masque chaque pièce de l'attache, du pied, du plexi, du strobe et de l'imprimante. Un curseur coupe les pièces pour voir l'intérieur. La vue Imprimante pose les pièces sur le plateau d'une Elegoo Neptune 3 Pro (225 × 225 × 280 mm) pour juger de leur taille.
+Ouvrir `visualiseur/pieces.html`, avec une connexion internet. On y choisit, met en solo ou masque chaque pièce de l'attache, du pied, du mur, du plexi, du strobe et de l'imprimante. Un curseur coupe les pièces pour voir l'intérieur. La vue Imprimante pose les pièces sur le plateau d'une Elegoo Neptune 3 Pro (225 × 225 × 280 mm) pour juger de leur taille.
 
 ## Imprimer l'essai du loquet
 
-Fichiers dans `stl/attache-loquet`, en PETG, sans supports, avec une vis M3 × 16 à tête fraisée.
+Fichiers dans `stl/attache-loquet`, en PETG, sans supports, avec une vis M3 × 10 à tête fraisée.
 
 - `loquet.stl` : 5 parois, 100 %.
 - `essai_loquet.stl` et `essai_voisin.stl` : 4 parois, 25 %.
@@ -51,6 +52,18 @@ Fichiers dans `stl/attache-loquet`, en PETG, sans supports, avec une vis M3 × 1
 `stl/attache-loquet/pied_modulaire.stl` : un pied par module posé au sol, côte à côte sous un mur ou un donut. PETG, 4 parois, 20 %. Coller dessous deux fers plats de 40 × 10 mm coupés à 150 mm.
 
 Sur un seul pied, une colonne de quatre modules bascule avec une poussée d'environ 5 N en haut, soit le poids de 500 g. En soirée, la fixer aussi à la scène ou à un mur.
+
+## Fixer au mur
+
+Le dos du module se détache et se visse au mur. Le reste s'accroche dessus par l'avant.
+
+1. Visser le dos par ses quatre trous de 4,5 mm. Choisir la vis et la cheville selon le mur, tête de 9 mm au plus.
+2. Présenter le module 8 mm trop haut, contre le dos, puis le laisser descendre jusqu'au clic.
+3. Pour l'enlever : pousser le bouton du dessus vers le côté, soulever de 8 mm, tirer vers soi.
+
+Monter les rangées de bas en haut, et démonter de haut en bas : le bouton doit rester accessible. Ne pas installer au-dessus du public.
+
+Fichiers dans `stl/fixation-murale`, en PETG. Commencer par `essai_clip_dos.stl` (4 parois, 40 %) et `essai_clip_cadre.stl` (5 parois, 60 %), sans supports. `dos.stl` demande des supports dans ses deux creux ronds. `cadre_arriere.stl` est le bord arrière de la coque, pas encore intégré au module complet.
 
 ## Matériel prévu par module
 
@@ -81,7 +94,7 @@ Faire vérifier l'électricité par une personne qualifiée avant tout usage en 
 
 - `visualiseur` : la colonne 3D et les pièces, dans le navigateur
 - `modele-3d/module` : colonne complète, socle et module ouvert
-- `modele-3d/attache-loquet` : le loquet, sur quatre modules, et le pied modulaire
+- `modele-3d/attache-loquet` : le loquet, sur quatre modules, le dos détachable et le pied modulaire
 - `modele-3d/plexi-amovible` : cadre, cerclage à clips et plaque de plexi
 - `modele-3d/attaches` : les premières attaches, écartées
 - `docs/prompt-interface-web.md` : consigne pour créer l'interface web de la puce

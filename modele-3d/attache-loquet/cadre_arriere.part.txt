@@ -1,0 +1,27 @@
+partdown 2
+part "Cadre arrière" {
+  material "PETG"
+  color "#cfc3ab"
+  made by print(walls: 5, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+  // Bord arrière de la coque du module.
+  sketch anneau_plan on xz(9.9) { a = rect(159.8, 159.8) - rect(154.6, 154.6) }
+  anneau = extrude(anneau_plan, 14)
+  // Jour du bouton, ouvert vers l'arrière : invisible de face.
+  sketch jour_plan on xz(24) { j = rect(10.2, 4, center: [51.8, 78.6]) }
+  jour = cut(jour_plan, depth: 7.3)
+  // Deux barres : elles se posent sur les crochets du dos.
+  sketch barres_plan on xz(19.3) { b = rect(157, 6.2, center: [0, -46.6]) + rect(157, 6.2, center: [0, 35.4]) }
+  barres = extrude(barres_plan, 4.6)
+  // Nervures : elles raidissent les barres et les relient aux côtés.
+  sketch nervures_plan on xz(9.9) { n = rect(157, 2.9, center: [0, -44.95]) + rect(157, 2.9, center: [0, 37.05]) }
+  nervures = extrude(nervures_plan, 14)
+  // Deux guides en bas, qui centrent la coque, et deux renforts autour du verrou.
+  sketch guides_plan on xz(9.9) { g = rect(3, 30, center: [51.9, -63.5]) + rect(3, 30, center: [-51.9, -63.5]) + rect(3, 42, center: [59.5, 58]) + rect(3, 42, center: [26.5, 58]) }
+  guides = extrude(guides_plan, 14)
+  // Verrou : une lame souple, une griffe et un bouton à pousser vers le côté.
+  sketch verrou_plan on xz(17.2) { v = polygon([[48.00, 37.00], [48.00, 38.50], [48.00, 52.00], [48.00, 66.30], [46.00, 68.30], [46.00, 70.00], [48.00, 70.00], [48.00, 77.00], [47.20, 77.00], [47.20, 79.90], [49.00, 79.90], [50.00, 78.70], [51.00, 79.90], [52.80, 79.90], [52.80, 77.00], [51.00, 77.00], [51.00, 52.00], [51.00, 38.50], [51.00, 37.00]]) }
+  verrou = extrude(verrou_plan, 6.7)
+  frame print_bed = place(anneau.end, at: [0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

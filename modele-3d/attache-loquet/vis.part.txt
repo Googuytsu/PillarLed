@@ -1,10 +1,10 @@
 partdown 2
-part "Vis M3 x 16 fraisée" {
+part "Vis M3 x 10 fraisée" {
   material "304 stainless"
   color "#b9bdc3"
   bought
-  designation "ISO 10642 M3 x 16"
-  sketch demi on xz { v = polygon([[0, 0], [3, 0], [3, -0.2], [1.25, -1.95], [1.25, -16], [0, -16]]) }
+  designation "ISO 10642 M3 x 10"
+  sketch demi on xz { v = polygon([[0, 0], [3, 0], [3, -0.2], [1.25, -1.95], [1.25, -10], [0, -10]]) }
   vis = revolve(demi, axis: y)
-  frame base = place(origin: [0, 0, -5], z: [0, 0, 1], x: [1, 0, 0])
+  frame base = place(origin: [0, 0, 0.4], z: [0, 0, 1], x: [1, 0, 0])
 }

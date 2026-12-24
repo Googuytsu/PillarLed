@@ -13,7 +13,7 @@ Liens relevés le 24 décembre 2026. Prix et stocks changent : vérifier avant d
 | Convertisseur vers 5 V fixe, 2 à 3 A | [AliExpress, recherche](https://www.aliexpress.com/w/wholesale-dc-dc-converter-5v.html) | Entrée 36 V ou plus. Ceux de Bastelgarage que j'ai vus s'arrêtent à 24 ou 27 V : trop juste |
 | Coupure thermique KSD9700, 70 °C | [AliExpress](https://www.aliexpress.com/item/1005006066594930.html) | Choisir « NC 70C », fermée au repos |
 | Contacts à ressort, 5 broches, 2 A, sans aimant | [AliExpress](https://www.aliexpress.com/item/1005005147271307.html) | Prendre aussi les plots en face |
-| Vis M3 × 16 à tête fraisée | Magasin de bricolage | Deux par module, une par pied |
+| Vis M3 × 10 à tête fraisée | Magasin de bricolage | Deux par module, une par pied |
 
 Ajouter un fusible réarmable (PTC) et une diode de protection (TVS). Leur valeur est à faire choisir ou vérifier par un électronicien.
 

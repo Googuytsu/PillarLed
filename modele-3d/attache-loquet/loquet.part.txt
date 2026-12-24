@@ -12,7 +12,7 @@ part "Loquet tournant" {
   sketch griffe_plan on xy(-9.8) { g = (circle(r: 24) - circle(r: 19)) & polygon([[0, 0], [15.53, 57.96], [60, 57.96], [60, -57.96], [15.53, -57.96]]) }
   griffe = extrude(griffe_plan, 4.5)
   sketch moyeu_plan on xy(-9.8) { m = circle(r: 11.5) }
-  moyeu = extrude(moyeu_plan, 9.8)
+  moyeu = extrude(moyeu_plan, 6.5)
   // Portée sur l'axe imprimé du module.
   sketch axe_plan on xy(-5.7) { a = circle(r: 4.75) }
   axe = cut(axe_plan, depth: 6)
@@ -21,9 +21,9 @@ part "Loquet tournant" {
   bosse = extrude(bosse_plan, 6.5)
   sketch lame_plan on xy(-2) { f = (circle(r: 22.5) - circle(r: 21.5)) & polygon([[0, 0], [50, 23.3], [50, -23.3]]) }
   lame = cut(lame_plan, depth: 9)
-  // Poignée sur le moyeu : elle reste toujours au-dessus de son propre module.
-  sketch poignee_plan on xy(-0.5) { p = rect(21, 9, corner: 3) }
-  poignee = extrude(poignee_plan, 5.5)
+  // Poignée noyée dans le creux : le dos reste plat contre un mur.
+  sketch poignee_plan on xy(-3.3) { p = rect(21, 8, corner: 3) }
+  poignee = extrude(poignee_plan, 2.9)
   vis = hole(poignee.end, at: [0, 0], d: 3.4, countersink_d: 6.4)
   frame print_bed = place(griffe.start, at: [0, 0])
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

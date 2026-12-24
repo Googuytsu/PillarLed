@@ -410,7 +410,7 @@ function bilan(cases, res) {
   const leds = cases.filter(m => m.t === 'led').length, st = cases.length - leds, kg = cases.reduce((s, m) => s + POIDS[m.t], 0) / 9.81;
   const nb = v => v.toFixed(1).replace('.', ','), dit = []; let titre = '';
   if (!cases.length) titre = 'La grille est vide.';
-  else if (auMur) { titre = 'Chaque module doit être vissé au mur.'; dit.push('Les loquets ne portent alors presque rien : ils alignent les modules.'); }
+  else if (auMur) { titre = 'Chaque module doit être vissé au mur.'; dit.push('Visse chaque dos par ses quatre trous, puis accroche les modules de bas en haut. Les loquets alignent, ils ne portent presque rien.'); }
   else {
     const perdus = cases.length - res.tenu.size, maxi = Math.max(0, ...res.liens.map(l => l.effort));
     const bas = cases.filter(m => m.y === res.bas).map(m => m.x), gauche = Math.min(...bas) - 0.62, droite = Math.max(...bas) + 0.62;
@@ -461,7 +461,7 @@ secteur.moveTo(0.24 * Math.cos(A), -0.24 * Math.sin(A)); secteur.absarc(0, 0, 0.
 const formeLoquet = new THREE.ExtrudeGeometry(secteur, { depth: 0.022, bevelEnabled: false, curveSegments: 24 });
 const geoDos = LOQUETS.map(([x, y]) => rond(x, y, 0.246)), geoPeau = PLACES.map(([x, y]) => rond(x, y, 0.262)), peau = mat(0xe6dfd0), geoCorps = new THREE.BoxGeometry(T - 0.012, T - 0.012, 0.36);
 const geoDalle = new THREE.BoxGeometry(1.594, 1.594, 0.03), geoFace = new THREE.PlaneGeometry(1.6, 1.6);
-const geoPrise = new THREE.BoxGeometry(0.21, 0.09, 0.05), geoVis = new THREE.CircleGeometry(0.03, 20);
+const geoPrise = new THREE.BoxGeometry(0.21, 0.08, 0.012), geoVis = new THREE.CircleGeometry(0.03, 20);
 // Façade : un shader par module, qui lit son carré de 16 x 16 dans l'image commune.
 const commun = { led: { value: verre }, plexi: { value: 0 }, flou: { value: 0.8 } };
 const facadeMat = (x, y) => new THREE.ShaderMaterial({
@@ -493,7 +493,7 @@ function module3D(x, y, type, dessus, dedans) {
     for (const q of geoPeau) { const m = new THREE.Mesh(q, peau); m.position.z = 0.03; d.add(m); }   // la griffe du voisin passe dessous
     LOQUETS.forEach(([lx, ly], k) => {
       const l = new THREE.Group(); l.position.set(lx, ly, 0.004); l.add(new THREE.Mesh(formeLoquet, corail));
-      const a = new THREE.Mesh(geoPrise, corail); a.position.set(0, 0, 0.045); l.add(a); const v = new THREE.Mesh(geoVis, acier); v.position.z = 0.024; l.add(v);
+      const a = new THREE.Mesh(geoPrise, corail); a.position.set(0, 0, 0.028); l.add(a); const v = new THREE.Mesh(geoVis, acier); v.position.z = 0.036; l.add(v);
       const ferme = k === 0 ? Math.PI / 2 : 0, cible = ferme + (dessus[k] ? 0 : Math.PI); l.rotation.z = ferme + Math.PI; d.add(l); loquets.push({ l, cible });
     });
   }
