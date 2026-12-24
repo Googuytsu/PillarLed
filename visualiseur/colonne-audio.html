@@ -8,12 +8,11 @@
 :root{color-scheme:dark;--bg:#17120f;--ink:#f6efe4;--soft:#c3b5a5;--coral:#ff6b57;--line:#4a3c33}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr) auto;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);overflow:hidden}
 #scene{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .stage{position:relative;min-height:0}
 h1{position:absolute;left:20px;top:16px;margin:0;font-size:22px;line-height:1.1;font-weight:600}
 #etat{position:absolute;left:20px;top:46px;margin:0;max-width:min(30em,calc(100% - 40px));color:var(--soft);font-size:15px}
-.panel{grid-column:1/3;display:flex;flex-wrap:wrap;gap:10px 22px;padding:14px 20px 18px;border-top:1px solid var(--line);align-items:center}
 .g{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 button,select{font:inherit;color:var(--ink);background:#2a211c;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer;max-width:100%}
 button[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#24100c;font-weight:600}
@@ -22,7 +21,12 @@ label{display:flex;gap:10px;align-items:center;color:var(--soft)}
 input[type=range]{accent-color:var(--coral);width:120px;min-height:44px}
 #versPieces{position:absolute;right:20px;top:16px;color:#ffb3a7;padding:8px 0}
 [hidden]{display:none!important}
-aside{width:372px;overflow:auto;border-left:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+aside{width:372px;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+[role=tablist]{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);flex:none}
+[role=tab]{border:0;border-radius:0;background:none;color:var(--soft);min-height:52px;padding:0 4px}
+[role=tab][aria-selected=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 -3px var(--coral)}
+[role=tabpanel]{overflow:auto;flex:1;min-height:0;padding:14px 16px;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+[role=tabpanel] label{justify-content:space-between}[role=tabpanel] input[type=range]{flex:1;max-width:180px}
 h2{font-size:18px;margin:0}
 #palette{display:flex;gap:10px}
 .tuile{flex:1;touch-action:none;user-select:none;cursor:grab;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:48px;display:flex;align-items:center;gap:10px;background:#2a211c}
@@ -33,6 +37,8 @@ h2{font-size:18px;margin:0}
 #grille{display:grid;grid-template-columns:repeat(8,1fr);gap:0;border:1px solid var(--line);touch-action:none}
 .case{position:relative;aspect-ratio:1;border:1px solid #33291f;background:#1e1713;min-height:0;padding:0;border-radius:0;cursor:pointer}
 .case i{position:absolute;inset:1px;cursor:grab}
+.case u{position:absolute;z-index:3;right:0;top:0;width:18px;height:18px;border-radius:0 0 0 6px;background:#17120fdd;color:var(--ink);font-size:14px;line-height:17px;text-align:center;text-decoration:none;pointer-events:none}
+.case:hover u,.case:focus-visible u{background:var(--coral);color:#24100c}
 .case.vise{background:#6b3a30}
 .case b{position:absolute;z-index:2;background:#7fd08a;pointer-events:none}
 .case b.d{right:-4px;top:30%;width:7px;height:40%}.case b.h{top:-4px;left:30%;height:7px;width:40%}
@@ -41,8 +47,8 @@ h2{font-size:18px;margin:0}
 #fantome{position:fixed;width:40px;height:40px;pointer-events:none;z-index:9;transform:translate(-50%,-50%);opacity:.85}
 #bilan{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px}
 #bilan p{margin:0 0 6px}#bilan p:last-child{margin:0}#bilan strong{display:block;font-size:17px}
-aside small{color:var(--soft);font-size:14px}
-@media(max-width:900px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:42vh auto auto;overflow:auto}aside{width:auto;border-left:0;border-top:1px solid var(--line)}.panel{grid-column:1}}
+aside small{color:var(--soft);font-size:14px}aside small a{color:#ffb3a7}
+@media(max-width:900px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:42vh minmax(0,1fr)}aside{width:auto;border-left:0;border-top:1px solid var(--line)}#versPieces{top:auto;bottom:4px}}
 </style>
 </head>
 <body>
@@ -53,36 +59,49 @@ aside small{color:var(--soft);font-size:14px}
   <a id="versPieces" href="pieces.html">Voir et choisir chaque pièce</a>
 </div>
 <aside>
-  <h2>Composer la forme</h2>
-  <div id="palette"><div class="tuile" data-t="led"><i class="led"></i>Module LED</div><div class="tuile" data-t="strobe"><i class="strobe"></i>Strobe</div></div>
-  <div id="grille" aria-label="Grille des modules, vue de face"></div>
-  <div id="bilan" aria-live="polite"></div>
-  <small>Glisse un module dans la grille, déplace-le, ou sors-le pour l'enlever. Un clic sur une case vide ajoute un module LED.</small>
-  <div class="g" id="formes"></div>
-  <div class="g"><button id="pose" aria-pressed="true">Posé au sol</button><button id="mur" aria-pressed="false">Fixé au mur</button></div>
-</aside>
-<div class="panel">
-  <div class="g" id="sources">
-    <button id="ordi">Audio de l'ordinateur</button>
-    <button id="micro">Micro</button>
-    <button id="fichier">Fichier audio</button>
-    <button id="stop" hidden>Arrêter</button>
-    <select id="entree" aria-label="Entrée audio" hidden></select>
-    <input id="choix" type="file" accept="audio/*" hidden>
+  <div role="tablist" aria-label="Menu">
+    <button role="tab" id="o-forme" aria-controls="p-forme" aria-selected="true">Forme</button>
+    <button role="tab" id="o-preset" aria-controls="p-preset" aria-selected="false" tabindex="-1">Preset</button>
+    <button role="tab" id="o-son" aria-controls="p-son" aria-selected="false" tabindex="-1">Son</button>
+    <button role="tab" id="o-vue" aria-controls="p-vue" aria-selected="false" tabindex="-1">Vue</button>
   </div>
-  <div class="g" id="presets"></div>
-  <div class="g" id="blocStrobe" hidden>
-    <button id="flash" aria-pressed="false">Lancer les flashs</button>
-    <button id="rythme" aria-pressed="false">Caler sur la musique</button>
-    <label id="cadenceBloc">Flashs par seconde <input id="cadence" type="range" min="1" max="4" step="0.5" value="2"> <output id="cadenceVal">2</output></label>
+  <div role="tabpanel" id="p-forme" aria-labelledby="o-forme">
+    <h2>Composer la forme</h2>
+    <div id="palette"><div class="tuile" data-t="led"><i class="led"></i>Module LED</div><div class="tuile" data-t="strobe"><i class="strobe"></i>Strobe</div></div>
+    <div id="grille" aria-label="Grille des modules, vue de face"></div>
+    <small>Clique une case vide pour ajouter un module LED, clique un module pour le supprimer. Tu peux aussi les glisser.</small>
+    <div class="g" id="formes"></div>
+    <div id="bilan" aria-live="polite"></div>
+    <div class="g"><button id="pose" aria-pressed="true">Posé au sol</button><button id="mur" aria-pressed="false">Fixé au mur</button></div>
   </div>
-  <div class="g">
-    <button id="plexi" aria-pressed="false">Plexi sablé</button>
+  <div role="tabpanel" id="p-preset" aria-labelledby="o-preset" hidden>
+    <h2>Choisir le preset</h2>
+    <div class="g" id="presets"></div>
+    <small>La <a id="versPage" href="../interface/index.html" target="pillarled-page">page du boîtier</a>, ouverte dans une autre fenêtre du même navigateur, change aussi le preset. Elle lit ici la forme et le son.</small>
+    <div class="g" id="blocStrobe" hidden>
+      <button id="flash" aria-pressed="false">Lancer les flashs</button>
+      <button id="rythme" aria-pressed="false">Caler sur la musique</button>
+      <label id="cadenceBloc">Flashs par seconde <input id="cadence" type="range" min="1" max="4" step="0.5" value="2"> <output id="cadenceVal">2</output></label>
+    </div>
+  </div>
+  <div role="tabpanel" id="p-son" aria-labelledby="o-son" hidden>
+    <h2>Source de son</h2>
+    <div class="g" id="sources">
+      <button id="ordi">Audio de l'ordinateur</button>
+      <button id="micro">Micro</button>
+      <button id="fichier">Fichier audio</button>
+      <button id="stop" hidden>Arrêter</button>
+      <select id="entree" aria-label="Entrée audio" hidden></select>
+      <input id="choix" type="file" accept="audio/*" hidden>
+    </div>
+    <label>Sensibilité <input id="gain" type="range" min="0.3" max="3" step="0.1" value="1"></label>
+  </div>
+  <div role="tabpanel" id="p-vue" aria-labelledby="o-vue" hidden>
+    <h2>Vue</h2>
+    <div class="g"><button id="plexi" aria-pressed="false">Plexi sablé</button><button id="dos" aria-pressed="false">Voir le dos</button></div>
     <label id="flouBloc" hidden>Diffusion <input id="flou" type="range" min="0.4" max="1.5" step="0.05" value="0.8"></label>
-    <button id="dos" aria-pressed="false">Voir le dos</button>
   </div>
-  <label>Sensibilité <input id="gain" type="range" min="0.3" max="3" step="0.1" value="1"></label>
-</div>
+</aside>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 {
@@ -91,10 +110,19 @@ const dire = t => $('etat').textContent = t;
 const COLS = 16;                              // 16 bandes de son, et 16 pixels par côté de module
 const GX = 8, GY = 6, LW = GX * 16, LH = GY * 16;   // grille maximale : 8 x 6 modules
 
+/* ---------- 0. MENU : un panneau visible à la fois ---------- */
+const onglets = [...document.querySelectorAll('[role=tab]')];
+for (const o of onglets) o.onclick = () => { for (const q of onglets) { const oui = q === o; q.setAttribute('aria-selected', oui); q.tabIndex = oui ? 0 : -1; $(q.getAttribute('aria-controls')).hidden = !oui; } };
+document.querySelector('[role=tablist]').onkeydown = e => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], i = onglets.indexOf(document.activeElement);
+  if (d && i >= 0) { const o = onglets[(i + d + onglets.length) % onglets.length]; o.click(); o.focus(); }
+};
+
 /* ---------- 1. SON : une source quelconque -> un analyseur ---------- */
 let ctx, analyser, noeud, flux, lecteur, bins;
 let essai = 0;                               // annule une demande dépassée
 const bandes = new Float32Array(COLS);       // 16 niveaux de 0 à 1, un par colonne
+let recu = null, recuVu = -1e9, recuTemps = false;   // niveaux envoyés par la page du boîtier quand son micro écoute
 let basses = 0, crete = 0.25, moyenne = 0.3, dernier = 0, temps = false;
 
 function couper() {
@@ -173,6 +201,10 @@ if (window.self !== window.top || !navigator.mediaDevices?.getDisplayMedia) $('o
 
 /* ---------- 2. ANALYSE : des centaines de fréquences -> 16 bandes ---------- */
 function analyser16(t, dt) {
+  if (!noeud && performance.now() - recuVu < 1500) {   // déjà réglés par la sensibilité de la page : on les suit tels quels
+    for (let i = 0; i < COLS; i++) bandes[i] += (recu.bandes[i] - bandes[i]) * (1 - Math.exp(-dt * 40));
+    basses = (bandes[0] + bandes[1] + bandes[2] + bandes[3]) / 4; temps = recuTemps; recuTemps = false; return;
+  }
   const brut = [];
   if (noeud) {
     analyser.getByteFrequencyData(bins);
@@ -307,11 +339,42 @@ const PRESETS = {
   }
 };
 let preset = 'Barres';
+function choisir(nom) { preset = nom; for (const b of $('presets').children) b.setAttribute('aria-pressed', b.textContent === nom); }
 for (const nom of Object.keys(PRESETS)) {
-  const b = document.createElement('button'); b.textContent = nom; b.setAttribute('aria-pressed', nom === preset);
-  b.onclick = () => { preset = nom; for (const o of $('presets').children) o.setAttribute('aria-pressed', o === b); };
+  const b = document.createElement('button'); b.textContent = nom;
+  b.onclick = () => { choisir(nom); lien?.postMessage({ type: 'preset', nom }); };
   $('presets').append(b);
 }
+choisir(preset);
+// Lien avec la page du boîtier : un canal que partagent les fenêtres d'un même navigateur.
+// Chacun n'annonce que les choix faits chez lui, sinon les deux se répondraient sans fin.
+const lien = window.BroadcastChannel ? new BroadcastChannel('pillarled') : null;
+if (lien) {
+  lien.onmessage = ({ data: m }) => {
+    if (m?.type === 'bonjour') annoncerForme();
+    if (m?.type === 'niveaux') { recu = m; recuVu = performance.now(); if (m.temps) recuTemps = true; }
+    if (m?.type !== 'preset') return;
+    if (Object.hasOwn(PRESETS, m.nom)) { choisir(m.nom); dire('Preset choisi depuis la page du boîtier : ' + m.nom + '.'); }
+    else dire('« ' + m.nom + ' » n\'existe que dans la page du boîtier.');
+  };
+  lien.postMessage({ type: 'bonjour' });      // si la page est déjà ouverte, elle répond avec son preset
+  // Le son écouté ici sert aussi à la page. setInterval et non la boucle d'image : elle s'arrête quand l'onglet est caché.
+  let onde1, spectre;
+  setInterval(() => {
+    if (!noeud) return;
+    onde1 ??= new Float32Array(analyser.fftSize); spectre ??= new Float32Array(analyser.frequencyBinCount);
+    analyser.getFloatTimeDomainData(onde1); analyser.getFloatFrequencyData(spectre);
+    let somme = 0, haut = 0; for (const v of onde1) { somme += v * v; haut = Math.max(haut, Math.abs(v)); }
+    const db = v => 20 * Math.log10(Math.max(v, 1e-6)), pas = ctx.sampleRate / analyser.fftSize, niveaux = [];
+    for (let i = 0; i < COLS; i++) {          // mêmes 16 bandes que analyser16, mais en décibels
+      const k0 = Math.floor(40 * Math.pow(350, i / COLS) / pas), k1 = Math.max(k0 + 1, Math.ceil(40 * Math.pow(350, (i + 1) / COLS) / pas));
+      let m = -120; for (let k = k0; k < k1 && k < spectre.length; k++) m = Math.max(m, spectre[k]);
+      niveaux.push(m);
+    }
+    lien.postMessage({ type: 'son', moyenne: db(Math.sqrt(somme / onde1.length)), crete: db(haut), bandes: niveaux });
+  }, 40);
+}
+function annoncerForme() { lien?.postMessage({ type: 'forme', modules: [...plan] }); }
 
 /* ---------- 4. TENUE : un calcul simple, pas une garantie ----------
    Chaque module est un bloc rigide. Chaque loquet est un ressort entre deux blocs.
@@ -388,10 +451,11 @@ document.addEventListener('pointerdown', e => {
   if (!t) { plan.set(de, 'led'); refaire(); return; }
   e.preventDefault(); e.target.releasePointerCapture?.(e.pointerId);
   const f = document.createElement('i'); f.id = 'fantome'; f.className = t; f.style.left = e.clientX + 'px'; f.style.top = e.clientY + 'px'; document.body.append(f);
-  glisse = { t, de, f, id: e.pointerId };
+  glisse = { t, de, f, id: e.pointerId, x: e.clientX, y: e.clientY, bouge: false };
 });
 document.addEventListener('pointermove', e => {
   if (!glisse || e.pointerId !== glisse.id) return;
+  if (Math.hypot(e.clientX - glisse.x, e.clientY - glisse.y) > 6) glisse.bouge = true;
   glisse.f.style.left = e.clientX + 'px'; glisse.f.style.top = e.clientY + 'px';
   const k = sous(e); for (const d of cellules) d.classList.toggle('vise', d === k);
 });
@@ -399,7 +463,8 @@ const lacher = e => {
   if (!glisse || e.pointerId !== glisse.id) return; const g = glisse; glisse = null; g.f.remove(); for (const d of cellules) d.classList.remove('vise');
   if (e.type === 'pointercancel') return;
   const k = sous(e), vers = k ? cle(+k.dataset.x, +k.dataset.y) : null;
-  if (vers === g.de && vers) return;
+  // Relâché sur sa propre case : c'était un simple clic, donc on supprime. Un glisser qui revient au départ ne supprime rien.
+  if (vers === g.de && vers) { if (!g.bouge) { plan.delete(vers); refaire(); } return; }
   if (g.de) { plan.delete(g.de); if (vers && plan.has(vers)) plan.set(g.de, plan.get(vers)); }   // case occupée : on échange
   if (vers) plan.set(vers, g.t); else if (!g.de) return;
   refaire();
@@ -563,12 +628,13 @@ function refaire() {
     const k = cle(+d.dataset.x, +d.dataset.y), t = plan.get(k), i = cases.findIndex(m => cle(m.x, m.y) === k);
     d.replaceChildren(); d.classList.toggle('seul', i >= 0 && !res.tenu.has(i));
     d.setAttribute('aria-label', `Colonne ${+d.dataset.x + 1}, étage ${+d.dataset.y + 1} : ` + (t === 'led' ? 'module LED' : t === 'strobe' ? 'strobe' : 'vide'));
-    if (t) { const e = document.createElement('i'); e.className = t; d.append(e); }
+    if (t) { const e = document.createElement('i'); e.className = t; const x = document.createElement('u'); x.textContent = '×'; d.append(e, x); d.title = 'Supprimer'; } else d.title = 'Ajouter';
     for (const l of res.liens) if (l.i === i && l.sens !== 'sol') { const b = document.createElement('b'); b.className = l.sens + (l.effort > MAXI ? ' fort' : l.effort > MAXI / 2 ? ' moyen' : ''); b.title = Math.round(l.effort) + ' N'; d.append(b); }
   }
   bilan(cases, res);
   strobeLa = cases.some(m => m.t === 'strobe'); if (!strobeLa) { flashs = prevenu = false; eclat = 0; } boutonsStrobe();
   try { localStorage.setItem('pillarled-forme', JSON.stringify([...plan])); } catch { }
+  annoncerForme();
   paroi.visible = auMur; sol.visible = true;
   if (!cases.length) return;
   const x0 = Math.min(...cases.map(m => m.x)), x1 = Math.max(...cases.map(m => m.x)), y0 = Math.min(...cases.map(m => m.y)), y1 = Math.max(...cases.map(m => m.y));

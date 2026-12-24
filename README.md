@@ -35,11 +35,15 @@ Ouvrir `visualiseur/colonne-audio.html` dans Chrome ou Edge, avec une connexion 
 
 Onze presets : Barres, Flux, Plasma, Totem, Ondes, Orbite, Feu, Pluie, Hélice, Lave et Ambiance.
 
-La grille « Composer la forme » permet de glisser les modules LED et strobe où l'on veut, sur 8 × 6 cases. La page estime alors l'effort dans chaque loquet, le poids et le nombre d'arrivées de courant. C'est une estimation du poids seul, sans choc ni vibration. Le bouton « Plexi sablé » simule une plaque diffusante devant les LED.
+Le menu de droite a quatre panneaux : Forme, Preset, Son et Vue.
+
+Le panneau « Forme » permet de glisser les modules LED et strobe où l'on veut, sur 8 × 6 cases. Un clic sur un module le supprime. La page estime alors l'effort dans chaque loquet, le poids et le nombre d'arrivées de courant. C'est une estimation du poids seul, sans choc ni vibration. Le bouton « Plexi sablé » simule une plaque diffusante devant les LED.
 
 ## Essayer la page web du socle
 
-Ouvrir `interface/index.html` dans un navigateur, sans internet. L'onglet « Essai » remplace le matériel : on y accroche des modules, et la forme se met à jour toute seule.
+Ouvrir `interface/index.html` et `visualiseur/colonne-audio.html` dans deux fenêtres du même navigateur (Chrome ou Edge). Le visualiseur remplace le matériel : la page y lit la forme et le son, et se met à jour toute seule quand on ajoute ou retire un module. Le preset se change depuis l'une ou l'autre. Le micro de l'ordinateur s'allume dans l'onglet « Son » de la page, et la vue 3D réagit au même son.
+
+La page marche aussi seule et sans internet, avec la dernière forme composée et un son inventé.
 
 ## Voir les pièces
 
