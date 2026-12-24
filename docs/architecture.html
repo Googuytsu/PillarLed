@@ -125,6 +125,13 @@ Module          --un fil par côté--&gt;                           Module voisi
 <td>30 o</td>
 </tr>
 <tr>
+<td>PROPRE</td>
+<td>maître vers tous</td>
+<td>au changement, puis chaque seconde</td>
+<td>pour chaque module réglé à part : numéro, réglages concernés, preset, luminosité, vitesse, deux couleurs, marche</td>
+<td>176 o au plus pour 14</td>
+</tr>
+<tr>
 <td>CLIP_BLOC</td>
 <td>maître vers tous</td>
 <td>chargement</td>
@@ -141,6 +148,14 @@ Module          --un fil par côté--&gt;                           Module voisi
 </tbody>
 </table></div>
 <p>TEMPO occuperait environ 8 % du temps d'antenne à 1 Mbit/s, le débit par défaut (calcul). ESP-NOW ne chiffre pas les envois à tous : une personne équipée pourrait changer l'ambiance à distance.</p>
+<h2>Un module réglé à part</h2>
+<p>Le maître ne garde que ce qui diffère de la forme. Tout le reste continue de suivre les réglages communs.</p>
+<ul>
+<li><strong>Preset à lui :</strong> il joue sur ses 16 × 16 pixels, comme une forme d'un seul module.</li>
+<li><strong>Vitesse ou couleurs à lui :</strong> il garde sa part de la grande image. Avec une autre vitesse, il compte sa propre phase et se décale donc de ses voisins.</li>
+<li><strong>Lumière :</strong> la sienne remplace celle de la forme. La limite de courant reste commune à tous.</li>
+<li><strong>Marche :</strong> éteindre la forme éteint tout, réglages à part compris.</li>
+</ul>
 <h2>Quand quelque chose disparaît</h2>
 <div class="t"><table>
 <thead>
@@ -210,10 +225,14 @@ Module          --un fil par côté--&gt;                           Module voisi
 </table></div>
 <ul>
 <li><strong>Marge de 4 pixels.</strong> Zoom, tremblement et vague prennent des pixels chez le voisin. Chaque module garde donc 24 × 24 pixels, soit 67,5 Kio pour 10 s.</li>
+<li><strong>Trois presets.</strong> Image, Diaporama et Vidéo. Les images sont préparées une par une, 16 au plus, chacune avec ses 256 couleurs : 16 × (576 + 768) octets, soit 21 Kio par module.</li>
+<li><strong>Deux tailles.</strong> Un fichier est préparé pour la forme entière et pour un module seul (16 × 16), au cas où un module a son propre preset image.</li>
+<li><strong>Ne garder que les bleus, les verts ou les rouges.</strong> Le module change seulement la liste des 256 couleurs, pas les pixels : aucun nouvel envoi.</li>
+<li><strong>Diaporama.</strong> Le maître compte les temps forts et envoie le numéro de l'image. Sans temps fort depuis 2 s, il continue à 120 par minute.</li>
 <li><strong>Un seul envoi pour tous.</strong> Chaque module copie ce qui le concerne, puis réclame les blocs manquants.</li>
 <li><strong>Clip complet dans la mémoire flash du maître.</strong> Il le renvoie à un module ajouté ou après une coupure. Si la forme change de taille, la page doit refaire le clip.</li>
 </ul>
-<p>La mémoire vive libre du C3 une fois la radio lancée reste à mesurer. Si 67,5 Kio ne passent pas, réduire à 6 s.</p>
+<p>La mémoire vive libre du C3 une fois la radio lancée reste à mesurer. La vidéo et 16 images ensemble demandent environ 89 Kio. Si cela ne passe pas, réduire la vidéo à 6 s ou le nombre d'images.</p>
 <h2>Micro</h2>
 <p>L'INMP441 donne -26 dBFS à 94 dB, donc -40 dBFS à 80 dB et -20 dBFS à 100 dB. Les crêtes montent souvent 10 à 20 dB plus haut (ordre de grandeur, à mesurer) et peuvent approcher les 120 dB où le micro sature.</p>
 <ul>

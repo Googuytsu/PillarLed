@@ -26,7 +26,7 @@ Deux usages : décoration et lumière d'ambiance de soirée. Chaque type de modu
 | Plexi amovible | Modélisé, cadre à essayer |
 | Module strobe | Concept 3D, électronique à concevoir |
 | Module et socle | Modélisés, à corriger avant impression |
-| Page web du socle | Première version, avec faux modules et faux son |
+| Page web du socle | Utilisable avec le visualiseur, sans vrais modules |
 | Programme des puces | À écrire |
 
 ## Essayer le visualiseur
@@ -41,7 +41,12 @@ Le panneau « Forme » permet de glisser les modules LED et strobe où l'on veut
 
 ## Essayer la page web du socle
 
-Ouvrir `interface/index.html` et `visualiseur/colonne-audio.html` dans deux fenêtres du même navigateur (Chrome ou Edge). Le visualiseur remplace le matériel : la page y lit la forme et le son, et se met à jour toute seule quand on ajoute ou retire un module. Le preset se change depuis l'une ou l'autre. Le micro de l'ordinateur s'allume dans l'onglet « Son » de la page, et la vue 3D réagit au même son.
+Ouvrir `interface/index.html` et `visualiseur/colonne-audio.html` dans deux fenêtres du même navigateur (Chrome ou Edge). Le visualiseur remplace le matériel : la page y lit la forme et le son, et se met à jour toute seule quand on ajoute ou retire un module. Le preset se change depuis l'une ou l'autre, et la vue 3D montre l'image exacte de la page tant que les deux fenêtres sont visibles.
+
+- **Toute la forme :** les deux curseurs au bord règlent la lumière et la vitesse. Les touches 1 à 0 et les flèches changent de preset.
+- **Un seul module :** un clic sur un module le sélectionne et les curseurs passent en bleu. Preset, lumière, vitesse, couleurs et marche n'agissent alors que sur lui. Un second clic, un clic à côté ou Échap le désélectionne. Un petit carré bleu marque les modules réglés à part.
+- **Images :** les presets Image, Diaporama et Vidéo prennent un fichier, choisi ou déposé sur la page. On peut ne garder que les rouges, les verts ou les bleus, et choisir ce qui fait réagir l'image. Les images restent en mémoire, la vidéo est à redonner après fermeture.
+- **Son :** le micro de l'ordinateur s'allume dans la partie « Son », et la vue 3D réagit au même son.
 
 La page marche aussi seule et sans internet, avec la dernière forme composée et un son inventé.
 
