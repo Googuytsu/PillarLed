@@ -13,11 +13,11 @@ Liens relevés le 24 décembre 2026. Prix et stocks changent : vérifier avant d
 | Matrice WS2812B 16 × 16, souple, 5 V | [AliExpress](https://de.aliexpress.com/item/4000544411175.html), [Bastelgarage](https://www.bastelgarage.ch/neopixel-flexmatrix-16x16-256-x-ws2812b-rgb-led) (CHF 51.90, stock à vérifier) | Taille 16 × 16 cm : certains vendeurs font 17 cm |
 | ESP32-C3 SuperMini | [AliExpress](https://www.aliexpress.com/item/1005006391993583.html) | Version C3, pas S3 ni C6 |
 | Convertisseur vers 5 V | [Bastelgarage, Waveshare 6-36 V](https://www.bastelgarage.ch/6-36v-auf-5v-3-3v-4a-dc-dc-buck-abwartswandler-step-down) (CHF 6.90), [DigiKey, Traco TSR 2-2450](https://www.digikey.ch/de/products/detail/traco-power/TSR-2-2450/9383726) (CHF 11.97) | Entrée 36 V au plus. Limiter les LED vers 1,6 A dans les deux cas. Le Waveshare mesure 33 × 16 mm : logement à redessiner |
-| Coupure thermique KSD9700, 70 °C | [AliExpress](https://www.aliexpress.com/item/1005006066594930.html) | Choisir « NC 70C », fermée au repos |
+| Coupure thermique KSD9700, 60 °C | [AliExpress](https://www.aliexpress.com/item/1005006066594930.html) | Choisir « NC 60C », fermée au repos. Le filament se déforme sous charge dès 68 °C |
 | Contacts à ressort, 5 broches, 2 A, sans aimant | [AliExpress](https://www.aliexpress.com/item/1005005147271307.html) | Prendre aussi les plots en face |
 | Vis M3 × 10 à tête fraisée | Magasin de bricolage | Deux par module, une par pied |
 
-Ajouter un fusible réarmable (PTC) et une diode de protection (TVS). Leur valeur est à faire choisir ou vérifier par un électronicien.
+Protections : fusible rapide 2 A pour deux modules, puis dans chaque module un PTC 0,9 A (60 V au moins), une diode TVS 1.5KE30A et un condensateur 100 µF 50 V côté 24 V, une diode TVS 1.5KE6.8A côté 5 V. Calculs, limites et sources dans `docs/materiel.html`. Rien n'a été mesuré : faire contrôler le montage avant un usage en public ou sans surveillance.
 
 ## Pour le boîtier maître
 
