@@ -4,19 +4,12 @@ part "Cadre porte-plexi" {
   color "#efeae0"
   made by print(walls: 3, infill: 100)
   or made by print(process: "SLS"), material "PA12"
-  param distance: length = 12 in 8..20 "Distance LED - plexi"
   // Tour du module : 1,6 mm, il ne couvre aucune LED.
   sketch tour_plan on xz { t = rect(160, 160) - rect(156.8, 156.8) }
-  tour = extrude(tour_plan, distance)
-  // Quatre plots posés entre les LED, pour ne pas en cacher.
-  sketch plots_plan on xz { p = repeat(circle(d: 6.6), at: [[-70, -70], [70, -70], [-70, 70], [70, 70]]) }
-  plots = extrude(plots_plan, distance)
-  // Nervures plus basses que les plots : elles tiennent sans faire d'ombre nette.
-  sketch nervures_plan on xz { n = repeat(rect(10.5, 1.6), at: [[-74.5, -70], [74.5, -70], [-74.5, 70], [74.5, 70]]) + repeat(rect(1.6, 10.5), at: [[-70, -74.5], [70, -74.5], [-70, 74.5], [70, 74.5]]) }
-  nervures = extrude(nervures_plan, distance - 5)
-  // Logements des aimants, au ras du cadre.
-  sketch aimants_plan on xz(distance) { a = repeat(circle(d: 5.2), at: [[-70, -70], [70, -70], [-70, 70], [70, 70]]) }
-  logements = cut(aimants_plan, depth: 2.1)
+  tour = extrude(tour_plan, 12)
+  // Quatre creux cachés dans l'épaisseur : les clips s'y accrochent.
+  sketch creux_h_plan on xz(3.2) { c = rect(1.4, 13, center: [78.5, 0]) + rect(1.4, 13, center: [-78.5, 0]) + rect(13, 1.4, center: [0, 78.5]) + rect(13, 1.4, center: [0, -78.5]) }
+  creux = cut(creux_h_plan, depth: 2.8, from: -2.8)
   frame print_bed = place(tour.start, at: [0, 0])
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

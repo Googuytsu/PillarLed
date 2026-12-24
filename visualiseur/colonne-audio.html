@@ -3,18 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colonne LED en direct</title>
-<meta name="claude:search" content="Visualiseur audio 3D d'une colonne de modules LED empilables de 16 par 16 pixels. On choisit l'audio de l'ordinateur, le micro ou un fichier, un des dix presets, on ajoute un module strobe limité à 4 flashs par seconde, et le nombre de modules, on affiche ou cache un plexi sablé, et la colonne réagit au son en direct sur un fond sombre.">
+<title>PillarLed en direct</title>
 <style>
 :root{color-scheme:dark;--bg:#17120f;--ink:#f6efe4;--soft:#c3b5a5;--coral:#ff6b57;--line:#4a3c33}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr) auto;overflow:hidden}
 #scene{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .stage{position:relative;min-height:0}
 h1{position:absolute;left:20px;top:16px;margin:0;font-size:22px;line-height:1.1;font-weight:600}
 #etat{position:absolute;left:20px;top:46px;margin:0;max-width:min(30em,calc(100% - 40px));color:var(--soft);font-size:15px}
-.panel{display:flex;flex-wrap:wrap;gap:10px 22px;padding:14px 20px 18px;border-top:1px solid var(--line);align-items:center}
+.panel{grid-column:1/3;display:flex;flex-wrap:wrap;gap:10px 22px;padding:14px 20px 18px;border-top:1px solid var(--line);align-items:center}
 .g{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 button,select{font:inherit;color:var(--ink);background:#2a211c;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer;max-width:100%}
 button[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#24100c;font-weight:600}
@@ -23,15 +22,45 @@ label{display:flex;gap:10px;align-items:center;color:var(--soft)}
 input[type=range]{accent-color:var(--coral);width:120px;min-height:44px}
 #versPieces{position:absolute;right:20px;top:16px;color:#ffb3a7;padding:8px 0}
 [hidden]{display:none!important}
+aside{width:372px;overflow:auto;border-left:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+h2{font-size:18px;margin:0}
+#palette{display:flex;gap:10px}
+.tuile{flex:1;touch-action:none;user-select:none;cursor:grab;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:48px;display:flex;align-items:center;gap:10px;background:#2a211c}
+.tuile i,.case i,#fantome{display:block;border-radius:4px}
+.tuile i{width:28px;height:28px;flex:none}
+.led{background:linear-gradient(135deg,#26b0ff,#e926ff 60%,#ff8526)}
+.strobe{background:repeating-linear-gradient(#fff 0 5px,#8d8f92 5px 9px)}
+#grille{display:grid;grid-template-columns:repeat(8,1fr);gap:0;border:1px solid var(--line);touch-action:none}
+.case{position:relative;aspect-ratio:1;border:1px solid #33291f;background:#1e1713;min-height:0;padding:0;border-radius:0;cursor:pointer}
+.case i{position:absolute;inset:1px;cursor:grab}
+.case.vise{background:#6b3a30}
+.case b{position:absolute;z-index:2;background:#7fd08a;pointer-events:none}
+.case b.d{right:-4px;top:30%;width:7px;height:40%}.case b.h{top:-4px;left:30%;height:7px;width:40%}
+.case b.moyen{background:#ffc14d}.case b.fort{background:#ff4b3a}
+.case.seul i{outline:3px solid #ff4b3a;outline-offset:-3px}
+#fantome{position:fixed;width:40px;height:40px;pointer-events:none;z-index:9;transform:translate(-50%,-50%);opacity:.85}
+#bilan{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px}
+#bilan p{margin:0 0 6px}#bilan p:last-child{margin:0}#bilan strong{display:block;font-size:17px}
+aside small{color:var(--soft);font-size:14px}
+@media(max-width:900px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:42vh auto auto;overflow:auto}aside{width:auto;border-left:0;border-top:1px solid var(--line)}.panel{grid-column:1}}
 </style>
 </head>
 <body>
 <div class="stage">
-  <canvas id="scene" aria-label="Colonne de modules LED en 3D, à faire tourner"></canvas>
-  <h1>Colonne LED en direct</h1>
-  <a id="versPieces" href="pieces.html">Voir les pièces</a>
+  <canvas id="scene" aria-label="Assemblage de modules LED en 3D, à faire tourner"></canvas>
+  <h1>PillarLed en direct</h1>
   <p id="etat" role="status">Démo silencieuse. Choisis une source de son.</p>
+  <a id="versPieces" href="pieces.html">Voir les pièces</a>
 </div>
+<aside>
+  <h2>Composer la forme</h2>
+  <div id="palette"><div class="tuile" data-t="led"><i class="led"></i>Module LED</div><div class="tuile" data-t="strobe"><i class="strobe"></i>Strobe</div></div>
+  <div id="grille" aria-label="Grille des modules, vue de face"></div>
+  <div id="bilan" aria-live="polite"></div>
+  <small>Glisse un module dans la grille, déplace-le, ou sors-le pour l'enlever. Un clic sur une case vide ajoute un module LED.</small>
+  <div class="g" id="formes"></div>
+  <div class="g"><button id="pose" aria-pressed="true">Posé au sol</button><button id="mur" aria-pressed="false">Fixé au mur</button></div>
+</aside>
 <div class="panel">
   <div class="g" id="sources">
     <button id="ordi">Audio de l'ordinateur</button>
@@ -42,13 +71,11 @@ input[type=range]{accent-color:var(--coral);width:120px;min-height:44px}
     <input id="choix" type="file" accept="audio/*" hidden>
   </div>
   <div class="g" id="presets"></div>
-  <div class="g">
-    <button id="module" aria-pressed="false">Module strobe</button>
-    <button id="flash" aria-pressed="false" hidden>Lancer les flashs</button>
-    <button id="rythme" aria-pressed="false" hidden>Caler sur la musique</button>
-    <label id="cadenceBloc" hidden>Flashs par seconde <input id="cadence" type="range" min="1" max="4" step="0.5" value="2"> <output id="cadenceVal">2</output></label>
+  <div class="g" id="blocStrobe" hidden>
+    <button id="flash" aria-pressed="false">Lancer les flashs</button>
+    <button id="rythme" aria-pressed="false">Caler sur la musique</button>
+    <label id="cadenceBloc">Flashs par seconde <input id="cadence" type="range" min="1" max="4" step="0.5" value="2"> <output id="cadenceVal">2</output></label>
   </div>
-  <label>Modules <input id="modules" type="range" min="1" max="4" value="4"></label>
   <div class="g">
     <button id="plexi" aria-pressed="false">Plexi sablé</button>
     <label id="flouBloc" hidden>Diffusion <input id="flou" type="range" min="0.4" max="1.5" step="0.05" value="0.8"></label>
@@ -61,7 +88,8 @@ input[type=range]{accent-color:var(--coral);width:120px;min-height:44px}
 {
 const $ = id => document.getElementById(id);
 const dire = t => $('etat').textContent = t;
-const COLS = 16, MAX = 4, ROWS = 16 * MAX;   // un module = 16 x 16 pixels
+const COLS = 16;                              // 16 bandes de son, et 16 pixels par côté de module
+const GX = 8, GY = 6, LW = GX * 16, LH = GY * 16;   // grille maximale : 8 x 6 modules
 
 /* ---------- 1. SON : une source quelconque -> un analyseur ---------- */
 let ctx, analyser, noeud, flux, lecteur, bins;
@@ -176,149 +204,249 @@ function analyser16(t, dt) {
   moyenne += (basses - moyenne) * (1 - Math.exp(-dt * 2.5));
 }
 
-/* ---------- 3. PRESETS : 16 bandes -> couleur de chaque pixel ---------- */
-const px = new Uint8Array(COLS * ROWS * 4);
-const c = new THREE.Color();
+/* ---------- 3. PRESETS : 16 bandes -> couleur de chaque pixel ----------
+   W et H sont la largeur et la hauteur de la forme entière, en pixels.
+   L'image couvre toute la forme ; un trou cache simplement sa partie. */
+const px = new Uint8Array(LW * LH * 4), c = new THREE.Color();
+let W = 16, H = 64;
 function pixel(x, y, h, s, l) {
   c.setHSL(((h % 1) + 1) % 1, s, Math.max(0, Math.min(0.65, l)));
-  const i = (y * COLS + x) * 4;
+  const i = (y * LW + x) * 4;
   px[i] = c.r * 255; px[i + 1] = c.g * 255; px[i + 2] = c.b * 255; px[i + 3] = 255;
 }
-const histo = []; let avance = 0, onde = 0, tour = 0, pas40 = 0, anneauVu = 0;
-const anneaux = [], gouttes = [], chaleur = new Float32Array(COLS * (ROWS + 1));
-const lueur = d => Math.max(0, 1 - d);        // 1 au centre, 0 à un pixel et plus
+const partout = f => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) f(x, y); };
+const bande = (v, sur) => bandes[Math.min(15, Math.floor(v / sur * 16))];
+const lueur = d => Math.max(0, 1 - d);
+const histo = [], anneaux = [], gouttes = [], chaleur = new Float32Array(LW * (LH + 1));
+let avance = 0, onde = 0, tour = 0, pas40 = 0, anneauVu = 0, souffle = 0.36;
 const PRESETS = {
-  Barres(h) {
-    for (let x = 0; x < COLS; x++) for (let y = 0; y < h; y++) {
-      const plein = Math.max(0, Math.min(1, bandes[x] * h - y));
-      pixel(x, y, 0.55 + x / COLS * 0.55, 1, 0.55 * plein);
-    }
-  },
-  Flux(h, t, dt) {                            // le spectre monte dans la colonne
+  Barres() { partout((x, y) => pixel(x, y, 0.55 + x / W * 0.55, 1, 0.55 * Math.max(0, Math.min(1, bande(x, W) * H - y)))); },
+  Flux(t, dt) {                               // le spectre monte dans la forme
     avance += dt * 26;
     while (avance >= 1) { histo.unshift(Float32Array.from(bandes)); avance--; }
-    histo.length = Math.min(histo.length, ROWS);
-    for (let y = 0; y < h; y++) for (let x = 0; x < COLS; x++) {
-      const v = histo[y] ? histo[y][x] : 0;
-      pixel(x, y, 0.02 + v * 0.13 + y / ROWS * 0.12, 1, v * v * 0.6);
-    }
+    histo.length = Math.min(histo.length, LH);
+    partout((x, y) => { const v = histo[y] ? histo[y][Math.floor(x / W * 16)] : 0; pixel(x, y, 0.02 + v * 0.13 + y / H * 0.12, 1, v * v * 0.6); });
   },
-  Plasma(h, t, dt) {                          // les basses accélèrent, sans flash
+  Plasma(t, dt) {
     onde += dt * (0.4 + basses * 2.2);
-    for (let y = 0; y < h; y++) for (let x = 0; x < COLS; x++) {
+    partout((x, y) => {
       const v = Math.sin(x * 0.42 + onde) + Math.sin(y * 0.2 - onde * 1.3) + Math.sin((x + y) * 0.16 + onde * 0.7);
-      pixel(x, y, 0.88 + v * 0.09, 0.95, 0.06 + 0.46 * bandes[x] * (0.5 + v / 6));
-    }
+      pixel(x, y, 0.88 + v * 0.09, 0.95, 0.06 + 0.46 * bande(x, W) * (0.5 + v / 6));
+    });
   },
-  Totem(h) {                                  // basses en bas, aigus en haut, symétrique
-    for (let y = 0; y < h; y++) {
-      const f = y / h * (COLS - 1), k = Math.floor(f), v = bandes[k] + (bandes[Math.min(15, k + 1)] - bandes[k]) * (f - k);
-      for (let x = 0; x < COLS; x++) {
-        const d = Math.abs(x - 7.5), plein = Math.max(0, Math.min(1, v * 8.5 - d + 0.5));
-        pixel(x, y, 0.47 + y / h * 0.38 + d * 0.008, 1, 0.52 * plein);
+  Totem() {                                   // basses en bas, aigus en haut, symétrique
+    partout((x, y) => {
+      const f = y / H * 15, k = Math.floor(f), v = bandes[k] + (bandes[Math.min(15, k + 1)] - bandes[k]) * (f - k), d = Math.abs(x - (W - 1) / 2);
+      pixel(x, y, 0.47 + y / H * 0.38 + d / W * 0.12, 1, 0.52 * Math.max(0, Math.min(1, v * (W / 2 + 0.5) - d + 0.5)));
+    });
+  },
+  Ondes(t, dt) {                              // chaque temps fort lance un anneau
+    const loin = Math.max(W, H) * 0.75;
+    if (temps || (basses > 0.15 && t - anneauVu > 1.1)) { anneauVu = t; anneaux.push({ r: 0, x: W * (0.2 + Math.random() * 0.6), y: H * (0.15 + Math.random() * 0.7), h: Math.random() }); }
+    for (const a of anneaux) a.r += dt * (12 + loin * 0.2);
+    while (anneaux.length && anneaux[0].r > loin) anneaux.shift();
+    partout((x, y) => {
+      let l = 0, teinte = 0.62;
+      for (const a of anneaux) { const v = lueur(Math.abs(Math.hypot(x - a.x, y - a.y) - a.r) / 2.4) * Math.max(0, 1 - a.r / loin); if (v > l) { l = v; teinte = a.h; } }
+      pixel(x, y, teinte, 0.95, 0.03 + bande(x, W) * 0.05 + l * 0.55);
+    });
+  },
+  Orbite(t, dt) {                             // des comètes tournent autour du centre : idéal pour un donut
+    tour += dt * (0.5 + basses * 2.4);
+    const cx = (W - 1) / 2, cy = (H - 1) / 2;
+    partout((x, y) => {
+      const a = Math.atan2((y - cy) / H, (x - cx) / W) / (Math.PI * 2) + 0.5;
+      const q = (((a * 2 - tour * 0.35) % 1) + 1) % 1;      // deux comètes opposées
+      pixel(x, y, 0.5 + a, 0.95, 0.03 + Math.pow(q, 3) * (0.16 + 0.42 * bandes[Math.floor(q * 15.99)]) + basses * 0.05);
+    });
+  },
+  Feu(t, dt) {                                // la chaleur monte et refroidit
+    for (pas40 = Math.min(3, pas40 + dt * 45); pas40 >= 1; pas40--) {
+      for (let x = 0; x < W; x++) chaleur[x] = Math.min(1, 0.25 + bandes[Math.floor(x / W * 8)] * 0.95) * (0.6 + Math.random() * 0.4);
+      for (let y = H; y > 0; y--) for (let x = 0; x < W; x++) {
+        const b = (y - 1) * LW, v = (chaleur[b + Math.max(0, x - 1)] + 2 * chaleur[b + x] + chaleur[b + Math.min(W - 1, x + 1)]) / 4;
+        chaleur[y * LW + x] = Math.max(0, v - Math.random() * (1.9 - basses) / H);
       }
     }
+    partout((x, y) => { const v = chaleur[(y + 1) * LW + x]; pixel(x, y, 0.005 + v * v * 0.13, 1, Math.pow(v, 1.6) * 0.62); });
   },
-  Ondes(h, t, dt) {                           // chaque temps fort lance un anneau
-    if (temps || (basses > 0.15 && t - anneauVu > 1.1)) { anneauVu = t; anneaux.push({ r: 0, x: 3 + Math.random() * 9, y: h * (0.15 + Math.random() * 0.7), h: Math.random() }); }
-    for (const a of anneaux) a.r += dt * 20;
-    while (anneaux.length && anneaux[0].r > h * 0.7) anneaux.shift();
-    for (let y = 0; y < h; y++) for (let x = 0; x < COLS; x++) {
-      let l = 0, teinte = 0.6;
-      for (const a of anneaux) {
-        const v = lueur(Math.abs(Math.hypot(x - a.x, y - a.y) - a.r) / 2.2) * Math.max(0, 1 - a.r / (h * 0.7));
-        if (v > l) { l = v; teinte = a.h; }
-      }
-      pixel(x, y, l > 0 ? teinte : 0.62, 0.95, 0.03 + bandes[x] * 0.05 + l * 0.55);
+  Pluie(t, dt) {                              // chaque bande lâche ses gouttes
+    for (let x = 0; x < W; x++) { const b = bande(x, W); if (Math.random() < b * dt * 7) gouttes.push({ x, y: H + 2, v: 14 + b * 26 }); }
+    const l = new Float32Array(W * H);
+    for (let i = gouttes.length - 1; i >= 0; i--) {
+      const g = gouttes[i]; g.y -= g.v * dt; if (g.y < -12 || g.x >= W) { gouttes.splice(i, 1); continue; }
+      for (let y = Math.max(0, Math.floor(g.y)); y < Math.min(H, g.y + 11); y++) l[y * W + g.x] = Math.max(l[y * W + g.x], 1 - Math.max(0, y - g.y) / 11);
     }
+    partout((x, y) => { const v = l[y * W + x]; pixel(x, y, 0.5 + x / W * 0.16, 1 - v * v * 0.35, 0.02 + v * v * 0.6); });
   },
-  Feu(h, t, dt) {                             // la chaleur monte et refroidit
-    pas40 += dt * 45;
-    for (; pas40 >= 1; pas40--) {
-      for (let x = 0; x < COLS; x++) chaleur[x] = Math.min(1, 0.25 + bandes[x >> 1] * 0.95) * (0.6 + Math.random() * 0.4);
-      for (let y = h; y > 0; y--) for (let x = 0; x < COLS; x++) {
-        const g = chaleur[(y - 1) * COLS + Math.max(0, x - 1)], m = chaleur[(y - 1) * COLS + x], d = chaleur[(y - 1) * COLS + Math.min(15, x + 1)];
-        chaleur[y * COLS + x] = Math.max(0, (g + 2 * m + d) / 4 - Math.random() * (1.9 - basses) / h);
-      }
-    }
-    for (let y = 0; y < h; y++) for (let x = 0; x < COLS; x++) {
-      const v = chaleur[(y + 1) * COLS + x];
-      pixel(x, y, 0.005 + v * v * 0.13, 1, Math.pow(v, 1.6) * 0.62);
-    }
-  },
-  Pluie(h, t, dt) {                           // chaque bande lâche ses gouttes
-    for (let x = 0; x < COLS; x++) if (Math.random() < bandes[x] * dt * 7) gouttes.push({ x, y: h + 2, v: 14 + bandes[x] * 26 });
-    for (const g of gouttes) g.y -= g.v * dt;
-    for (let i = gouttes.length - 1; i >= 0; i--) if (gouttes[i].y < -12) gouttes.splice(i, 1);
-    const l = new Float32Array(COLS * h);
-    for (const g of gouttes) for (let y = Math.max(0, Math.floor(g.y)); y < Math.min(h, g.y + 11); y++)
-      l[y * COLS + g.x] = Math.max(l[y * COLS + g.x], 1 - Math.max(0, y - g.y) / 11);
-    for (let y = 0; y < h; y++) for (let x = 0; x < COLS; x++) {
-      const v = l[y * COLS + x]; pixel(x, y, 0.5 + x / COLS * 0.16, 1 - v * v * 0.35, 0.02 + v * v * 0.6);
-    }
-  },
-  'Hélice'(h, t, dt) {                        // deux brins qui tournent avec les basses
+  'Hélice'(t, dt) {                           // deux brins, le long du plus grand côté
     tour += dt * (0.7 + basses * 3.2);
+    const couche = W > H * 1.3, L = couche ? W : H, E = couche ? H : W, m = (E - 1) / 2, amp = m * 0.88;
     const aigus = (bandes[10] + bandes[11] + bandes[12] + bandes[13]) / 4;
-    for (let y = 0; y < h; y++) {
-      const a = y * 0.17 - tour, x1 = 7.5 + Math.sin(a) * 6.6, x2 = 7.5 - Math.sin(a) * 6.6, z = Math.cos(a);
-      const e = 1.3 + bandes[Math.floor(y / h * COLS)] * 2.2;
-      for (let x = 0; x < COLS; x++) {
-        const b1 = lueur(Math.abs(x - x1) / e) * (0.65 + 0.35 * z), b2 = lueur(Math.abs(x - x2) / e) * (0.65 - 0.35 * z);
-        const pont = y % 5 === 0 && x > Math.min(x1, x2) && x < Math.max(x1, x2) ? 0.08 + aigus * 0.4 : 0;
-        const v = Math.max(b1, b2, pont);
-        pixel(x, y, b1 >= b2 ? 0.03 : 0.52, v === pont ? 0.5 : 1, v * 0.56);
+    for (let v = 0; v < L; v++) {
+      const a = v * 0.17 * 16 / E - tour, x1 = m + Math.sin(a) * amp, x2 = m - Math.sin(a) * amp, z = Math.cos(a), e = (1.3 + bande(v, L) * 2.2) * E / 16;
+      for (let u = 0; u < E; u++) {
+        const b1 = lueur(Math.abs(u - x1) / e) * (0.65 + 0.35 * z), b2 = lueur(Math.abs(u - x2) / e) * (0.65 - 0.35 * z);
+        const pont = v % 5 === 0 && u > Math.min(x1, x2) && u < Math.max(x1, x2) ? 0.08 + aigus * 0.4 : 0, f = Math.max(b1, b2, pont);
+        pixel(couche ? v : u, couche ? u : v, b1 >= b2 ? 0.03 : 0.52, f === pont ? 0.5 : 1, f * 0.56);
       }
     }
   },
-  Lave(h, t, dt) {                            // des bulles molles, gonflées par le son
+  Lave(t, dt) {                               // des bulles molles, gonflées par le son
     onde += dt * (0.16 + basses * 0.25);
-    for (let y = 0; y < h; y++) for (let x = 0; x < COLS; x++) {
-      let f = 0;
-      for (let i = 0; i < 6; i++) {
-        const bx = 7.5 + Math.sin(onde * (0.9 + i * 0.13) + i * 2.1) * 5, by = h * (0.5 + 0.48 * Math.sin(onde * (0.55 + i * 0.09) + i * 1.7));
-        const ray = 2.6 + bandes[i * 2] * 4.2;
-        f += ray * ray / ((x - bx) ** 2 + (y - by) ** 2 + 1);
-      }
-      const v = Math.max(0, Math.min(1, (f - 0.55) * 1.5));
-      pixel(x, y, 0.8 + y / h * 0.2 + v * 0.07, 1, 0.045 + v * 0.5);
-    }
+    const k = Math.sqrt(W * H / 1024), bul = [];
+    for (let i = 0; i < 6; i++) bul.push([W * (0.5 + Math.sin(onde * (0.9 + i * 0.13) + i * 2.1) * 0.34), H * (0.5 + 0.48 * Math.sin(onde * (0.55 + i * 0.09) + i * 1.7)), ((2.6 + bandes[i * 2] * 4.2) * k) ** 2]);
+    partout((x, y) => {
+      let f = 0; for (const [bx, by, r2] of bul) f += r2 / ((x - bx) ** 2 + (y - by) ** 2 + 1);
+      const v = Math.max(0, Math.min(1, (f - 0.55) * 1.5)); pixel(x, y, 0.8 + y / H * 0.2 + v * 0.07, 1, 0.045 + v * 0.5);
+    });
+  },
+  Ambiance(t, dt) {                           // lumière douce : le son la fait à peine respirer
+    souffle += ((0.36 + basses * 0.14) - souffle) * (1 - Math.exp(-dt * 1.2));
+    partout((x, y) => { const v = Math.sin(y * 0.045 + t * 0.22) + Math.sin(x * 0.16 - t * 0.13); pixel(x, y, 0.98 + t * 0.006 + v * 0.055, 0.9, souffle + v * 0.03); });
   }
 };
-Object.assign(PRESETS, {
-  Ambiance(h, t, dt) {                        // lumière douce : la couleur dérive, le son la fait à peine respirer
-    souffle += ((0.36 + basses * 0.14) - souffle) * (1 - Math.exp(-dt * 1.2));
-    for (let y = 0; y < h; y++) for (let x = 0; x < COLS; x++) {
-      const v = Math.sin(y * 0.045 + t * 0.22) + Math.sin(x * 0.16 - t * 0.13);
-      pixel(x, y, 0.98 + t * 0.006 + v * 0.055, 0.9, souffle + v * 0.03);
-    }
-  },
-
-});
-let souffle = 0.36;
 let preset = 'Barres';
 for (const nom of Object.keys(PRESETS)) {
-  const b = document.createElement('button');
-  b.textContent = nom; b.setAttribute('aria-pressed', nom === preset);
-  b.onclick = () => {
-    preset = nom; for (const o of $('presets').children) o.setAttribute('aria-pressed', o === b); };
+  const b = document.createElement('button'); b.textContent = nom; b.setAttribute('aria-pressed', nom === preset);
+  b.onclick = () => { preset = nom; for (const o of $('presets').children) o.setAttribute('aria-pressed', o === b); };
   $('presets').append(b);
 }
 
-/* ---------- 4. 3D : cotes du modèle, en décimètres ---------- */
-const rendu = new THREE.WebGLRenderer({ canvas: $('scene'), antialias: true });
-rendu.setClearColor(0x17120f);
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+/* ---------- 4. TENUE : un calcul simple, pas une garantie ----------
+   Chaque module est un bloc rigide. Chaque loquet est un ressort entre deux blocs.
+   On cherche la position d'équilibre sous le poids, puis l'effort dans chaque loquet. */
+const POIDS = { led: 5.9, strobe: 10.8 };     // newtons : environ 0,6 kg et 1,1 kg, estimés
+const MAXI = 50;                              // newtons par loquet, sur la durée ; testé en calcul à 100 N, bref
+function resoudre(cases) {
+  const id = new Map(cases.map((m, i) => [m.x + ',' + m.y, i])), n = cases.length, bas = Math.min(...cases.map(m => m.y));
+  const liens = [];
+  cases.forEach((m, i) => {
+    const d = id.get((m.x + 1) + ',' + m.y), h = id.get(m.x + ',' + (m.y + 1));
+    if (d !== undefined) liens.push({ i, j: d, sens: 'd' }); if (h !== undefined) liens.push({ i, j: h, sens: 'h' });
+    if (m.y === bas) liens.push({ i, j: -1, sens: 'sol' });
+  });
+  // Ce qui n'est relié ni à un voisin ni au sol tombe.
+  const tenu = new Set(), file = cases.map((m, i) => i).filter(i => cases[i].y === bas); file.forEach(i => tenu.add(i));
+  while (file.length) { const i = file.pop(); for (const l of liens) { const o = l.i === i ? l.j : l.j === i ? l.i : -1; if (o >= 0 && !tenu.has(o)) { tenu.add(o); file.push(o); } } }
+  const S = 0.16, N = n * 3, K = Array.from({ length: N }, () => new Float64Array(N + 1)), kn = 2e5, ks = 1e5, kt = kn * 0.0032;
+  // Déplacement relatif au milieu du joint, pour chaque inconnue (x, y, rotation) des deux blocs.
+  const lignes = l => {
+    const r = l.sens === 'd' ? [S / 2, 0] : l.sens === 'h' ? [0, S / 2] : [0, -S / 2];
+    const cote = (k, s, rx, ry) => k < 0 ? [[], [], []] : [[[k * 3, s], [k * 3 + 2, -ry * s]], [[k * 3 + 1, s], [k * 3 + 2, rx * s]], [[k * 3 + 2, s]]];
+    const a = cote(l.i, -1, r[0], r[1]), b = cote(l.j, 1, -r[0], -r[1]);
+    return [0, 1, 2].map(q => [...a[q], ...b[q]]);
+  };
+  for (const l of liens) {
+    if (!tenu.has(l.i)) continue;
+    const raide = l.sens === 'd' ? [kn, ks, kt] : [ks, kn, kt];
+    lignes(l).forEach((g, q) => { for (const [a, u] of g) for (const [b, v] of g) K[a][b] += raide[q] * u * v; });
+  }
+  for (let i = 0; i < n; i++) if (tenu.has(i)) K[i * 3 + 1][N] = -POIDS[cases[i].t]; else for (let q = 0; q < 3; q++) K[i * 3 + q][i * 3 + q] = 1;
+  for (let a = 0; a < N; a++) {               // élimination de Gauss
+    let p = a; for (let b = a + 1; b < N; b++) if (Math.abs(K[b][a]) > Math.abs(K[p][a])) p = b; [K[a], K[p]] = [K[p], K[a]];
+    for (let b = a + 1; b < N; b++) { const f = K[b][a] / K[a][a]; if (f) for (let k = a; k <= N; k++) K[b][k] -= f * K[a][k]; }
+  }
+  const u = new Float64Array(N); for (let a = N - 1; a >= 0; a--) { let v = K[a][N]; for (let b = a + 1; b < N; b++) v -= K[a][b] * u[b]; u[a] = v / K[a][a]; }
+  for (const l of liens) {
+    if (!tenu.has(l.i)) { l.effort = 0; continue; }
+    const [dx, dy, dt] = lignes(l).map(g => g.reduce((s, [a, k]) => s + u[a] * k, 0));
+    const ecarte = l.sens === 'd' ? kn * dx : l.sens === 'h' ? kn * dy : -kn * dy, glisse = l.sens === 'd' ? ks * dy : ks * dx;
+    // Le bloc pivote sur son bord, à 8 cm du loquet placé au milieu.
+    l.effort = Math.hypot(Math.max(0, ecarte + Math.abs(kt * dt) / 0.08), glisse);
+  }
+  return { liens, tenu, bas };
+}
+
+/* ---------- 5. COMPOSER : grille en glisser-déposer ---------- */
+const FORMES = {
+  Colonne: ['L', 'L', 'L', 'L'], Mur: ['LLL', 'LLL', 'LLL'], Donut: ['LLL', 'L.L', 'LLL'], 'Grand donut': ['LLLLL', 'L...L', 'L...L', 'LLLLL'],
+  Arche: ['LLLL', 'L..L', 'L..L'], Croix: ['.L.', 'LLL', '.L.', '.L.'], Escalier: ['..L', '.LL', 'LLL'], 'Avec strobe': ['S', 'L', 'L', 'L']
+};
+let plan = new Map(), auMur = false;          // "x,y" -> 'led' ou 'strobe' ; y = 0 en bas
+const cle = (x, y) => x + ',' + y;
+function charger(lignes) {
+  plan = new Map(); const l = Math.max(...lignes.map(s => s.length)), x0 = Math.floor((GX - l) / 2);
+  lignes.forEach((s, i) => [...s].forEach((k, j) => { if (k !== '.') plan.set(cle(x0 + j, lignes.length - 1 - i), k === 'S' ? 'strobe' : 'led'); }));
+}
+const cellules = [];
+for (let y = GY - 1; y >= 0; y--) for (let x = 0; x < GX; x++) {
+  const d = document.createElement('button'); d.className = 'case'; d.dataset.x = x; d.dataset.y = y;
+  d.onclick = e => { if (e.detail === 0) { plan.has(cle(x, y)) ? plan.delete(cle(x, y)) : plan.set(cle(x, y), 'led'); refaire(); } };   // clavier
+  $('grille').append(d); cellules.push(d);
+}
+for (const [nom, l] of Object.entries(FORMES)) { const b = document.createElement('button'); b.textContent = nom; b.onclick = () => { charger(l); refaire(); }; $('formes').append(b); }
+{ const b = document.createElement('button'); b.textContent = 'Vider'; b.onclick = () => { plan.clear(); refaire(); }; $('formes').append(b); }
+for (const id of ['pose', 'mur']) $(id).onclick = () => { auMur = id === 'mur'; $('pose').setAttribute('aria-pressed', !auMur); $('mur').setAttribute('aria-pressed', auMur); refaire(); };
+
+let glisse = null;
+const sous = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.case');
+document.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  const p = e.target.closest?.('.tuile'), k = e.target.closest?.('.case'); if (!p && !k) return;
+  const de = k ? cle(+k.dataset.x, +k.dataset.y) : null, t = p ? p.dataset.t : plan.get(de);
+  if (!t) { plan.set(de, 'led'); refaire(); return; }
+  e.preventDefault(); e.target.releasePointerCapture?.(e.pointerId);
+  const f = document.createElement('i'); f.id = 'fantome'; f.className = t; f.style.left = e.clientX + 'px'; f.style.top = e.clientY + 'px'; document.body.append(f);
+  glisse = { t, de, f, id: e.pointerId };
+});
+document.addEventListener('pointermove', e => {
+  if (!glisse || e.pointerId !== glisse.id) return;
+  glisse.f.style.left = e.clientX + 'px'; glisse.f.style.top = e.clientY + 'px';
+  const k = sous(e); for (const d of cellules) d.classList.toggle('vise', d === k);
+});
+const lacher = e => {
+  if (!glisse || e.pointerId !== glisse.id) return; const g = glisse; glisse = null; g.f.remove(); for (const d of cellules) d.classList.remove('vise');
+  if (e.type === 'pointercancel') return;
+  const k = sous(e), vers = k ? cle(+k.dataset.x, +k.dataset.y) : null;
+  if (vers === g.de && vers) return;
+  if (g.de) { plan.delete(g.de); if (vers && plan.has(vers)) plan.set(g.de, plan.get(vers)); }   // case occupée : on échange
+  if (vers) plan.set(vers, g.t); else if (!g.de) return;
+  refaire();
+};
+document.addEventListener('pointerup', lacher); document.addEventListener('pointercancel', lacher);
+
+function bilan(cases, res) {
+  const leds = cases.filter(m => m.t === 'led').length, st = cases.length - leds, kg = cases.reduce((s, m) => s + POIDS[m.t], 0) / 9.81;
+  const nb = v => v.toFixed(1).replace('.', ','), dit = []; let titre = '';
+  if (!cases.length) titre = 'La grille est vide.';
+  else if (auMur) { titre = 'Chaque module doit être vissé au mur.'; dit.push('Les loquets ne portent alors presque rien : ils alignent les modules.'); }
+  else {
+    const perdus = cases.length - res.tenu.size, maxi = Math.max(0, ...res.liens.map(l => l.effort));
+    const bas = cases.filter(m => m.y === res.bas).map(m => m.x), gauche = Math.min(...bas) - 0.62, droite = Math.max(...bas) + 0.62;
+    const total = cases.reduce((s, m) => s + POIDS[m.t], 0), cx = cases.reduce((s, m) => s + POIDS[m.t] * m.x, 0) / total, haut = Math.max(...cases.map(m => m.y)) - res.bas + 1;
+    const bascule = cx < gauche || cx > droite;
+    if (perdus) titre = perdus === 1 ? 'Un module ne tient à rien.' : perdus + ' modules ne tiennent à rien.';
+    else if (bascule) titre = 'La forme bascule sur le côté.';
+    else if (maxi > MAXI) titre = 'Trop d\'effort dans un loquet.';
+    else titre = 'Les loquets devraient tenir le poids.';
+    if (maxi > 0.5) dit.push(`Effort le plus fort dans un loquet : environ ${Math.round(maxi)} N, pour une limite prudente de ${MAXI} N.`);
+    if (haut > 4) dit.push('Plus de 4 modules de haut : à fixer au mur, le socle ne suffit plus.');
+    if (new Set(bas).size > 1) dit.push('Il faut un socle large, à dessiner : le pied actuel porte une seule colonne.');
+  }
+  if (cases.length) {
+    dit.push(`${leds} module${leds > 1 ? 's' : ''} LED, soit ${(leds * 256).toLocaleString('fr-FR')} pixels${st ? `, et ${st} strobe` : ''}. Environ ${nb(kg)} kg.`);
+    if (leds) dit.push(`${Math.ceil(leds / 4)} arrivée${leds > 4 ? 's' : ''} 24 V${leds > 4 ? ', avec le +24 V coupé entre les zones' : ''}${st ? ', plus le câble de chaque strobe' : ''}.`);
+    dit.push('Estimation du poids seul, sans choc, vibration ni usure.');
+  }
+  const s = document.createElement('strong'); s.textContent = titre;
+  $('bilan').replaceChildren(s, ...dit.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+}
+
+/* ---------- 6. 3D : cotes du modèle, en décimètres ---------- */
+const rendu = new THREE.WebGLRenderer({ canvas: $('scene'), antialias: true }); rendu.setClearColor(0x17120f);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
 scene.add(new THREE.HemisphereLight(0xffe9d2, 0x2a1c14, 1.3));
-const cle = new THREE.DirectionalLight(0xfff1df, 1.6); cle.position.set(-4, 8, 6); scene.add(cle);
+const cle1 = new THREE.DirectionalLight(0xfff1df, 1.6); cle1.position.set(-4, 8, 6); scene.add(cle1);
 const contre = new THREE.DirectionalLight(0xffe6cf, 0.8); contre.position.set(3, 5, -7); scene.add(contre);
 const mat = (color, r = 0.8) => new THREE.MeshStandardMaterial({ color, roughness: r });
-const boite = (w, h, d, m, y) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.y = y; return o; };
-const T = 1.602, PIED = 0.4;
-const table = new THREE.Mesh(new THREE.CircleGeometry(7, 64), mat(0x3a2a20, 0.55)); table.rotation.x = -Math.PI / 2; scene.add(table);
-scene.add(boite(2, PIED, 2.1, mat(0xd9c7a8), PIED / 2));
+const T = 1.602, PIED = 0.4, ivoire = mat(0xf3efe6), sable = mat(0xd9c7a8), bois = mat(0x3a2a20, 0.55), dalle = mat(0xd8dcdc, 0.35);
+const sol = new THREE.Mesh(new THREE.CircleGeometry(12, 72), bois); sol.rotation.x = -Math.PI / 2; scene.add(sol);
+const paroi = new THREE.Mesh(new THREE.PlaneGeometry(40, 24), mat(0x2b211b)); paroi.position.set(0, 6, -0.75); scene.add(paroi);
+const assemblage = new THREE.Group(); scene.add(assemblage);
+const verre = new THREE.DataTexture(px, LW, LH); verre.colorSpace = THREE.NoColorSpace;
 // Dos : 2 loquets tournants, un en haut et un à droite vu du dos, et 2 places pour ceux des voisins.
-const corail = mat(0xff6b57), creux = mat(0x9c9386), acier = mat(0xb9bdc3, 0.4), loquets = [];
+const corail = mat(0xff6b57), creux = mat(0x9c9386), acier = mat(0xb9bdc3, 0.4);
 const B = T / 2, LOQUETS = [[0, 0.661], [0.661, 0]];
 const PLACES = [[0, -0.941], [-0.941, 0]];
 const borne = v => Math.max(-B + 0.006, Math.min(B - 0.006, v));
@@ -331,52 +459,48 @@ const secteur = new THREE.Shape();             // griffe de 150 degrés et moyeu
 const A = 75 * Math.PI / 180;
 secteur.moveTo(0.24 * Math.cos(A), -0.24 * Math.sin(A)); secteur.absarc(0, 0, 0.24, -A, A, false); secteur.absarc(0, 0, 0.115, A, Math.PI * 2 - A, false);
 const formeLoquet = new THREE.ExtrudeGeometry(secteur, { depth: 0.022, bevelEnabled: false, curveSegments: 24 });
-function dosDuModule(i) {
-  const d = new THREE.Group(); d.rotation.y = Math.PI; d.position.z = -0.181;
-  for (const [x, y] of [...LOQUETS, ...PLACES]) d.add(new THREE.Mesh(rond(x, y, 0.246), creux));
-  LOQUETS.forEach(([x, y], k) => {
-    const l = new THREE.Group(); l.position.set(x, y, 0.004); l.add(new THREE.Mesh(formeLoquet, corail));
-    const prise = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.05), corail); prise.position.set(0.16, 0, 0.045); l.add(prise);
-    const vis = new THREE.Mesh(new THREE.CircleGeometry(0.03, 20), acier); vis.position.z = 0.024; l.add(vis);
-    const ferme = k === 0 ? Math.PI / 2 : 0;     // vers le haut, ou vers la droite
-    l.rotation.z = ferme + Math.PI; d.add(l); loquets.push({ l, i, k, ferme });
-  });
-  return d;
-}
-const corps = [], verre = new THREE.DataTexture(px, COLS, ROWS); verre.colorSpace = THREE.NoColorSpace;
-for (let i = 0; i < MAX; i++) {
-  const g = new THREE.Group();
-  g.add(boite(T - 0.012, T - 0.012, 0.36, mat(0xf3efe6), 0));
-  g.add(dosDuModule(i));
-  g.position.y = PIED + T * (i + 0.5); scene.add(g); corps.push(g);
-}
-// Une seule façade, un shader. Sans plexi : une case par LED. Avec : chaque point mélange les LED voisines.
-const facade = new THREE.Mesh(new THREE.PlaneGeometry(1.6, T * MAX), new THREE.ShaderMaterial({
-  uniforms: { led: { value: verre }, n: { value: MAX }, plexi: { value: 0 }, flou: { value: 0.8 } },
+const geoDos = [...LOQUETS, ...PLACES].map(([x, y]) => rond(x, y, 0.246)), geoCorps = new THREE.BoxGeometry(T - 0.012, T - 0.012, 0.36);
+const geoDalle = new THREE.BoxGeometry(1.594, 1.594, 0.03), geoFace = new THREE.PlaneGeometry(1.6, 1.6);
+const geoPrise = new THREE.BoxGeometry(0.06, 0.18, 0.05), geoVis = new THREE.CircleGeometry(0.03, 20);
+// Façade : un shader par module, qui lit son carré de 16 x 16 dans l'image commune.
+const commun = { led: { value: verre }, plexi: { value: 0 }, flou: { value: 0.8 } };
+const facadeMat = (x, y) => new THREE.ShaderMaterial({
+  uniforms: { ...commun, coin: { value: new THREE.Vector2(x, y) } },
   vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `uniform sampler2D led;uniform float n,plexi,flou;varying vec2 u;
-  vec3 lire(vec2 c){ c=clamp(c,vec2(0.),vec2(15.,16.*n-1.)); return texture2D(led,(c+.5)/vec2(16.,${ROWS}.)).rgb; }
-  void main(){ vec2 g=u*vec2(16.,16.*n), c=floor(g), d=abs(fract(g)-.5);
-    // Quadrillage discret : la case s'assombrit un peu vers son bord, sans ligne franche.
-    float bord=1.-smoothstep(.30,.50,max(d.x,d.y)), coeur=1.-smoothstep(0.,.62,length(d));
-    vec3 nu=vec3(.09,.085,.08)+lire(c)*(.72+.5*coeur)*mix(.62,1.,bord);
-    vec3 somme=vec3(0.); float poids=0.;
-    for(int j=-3;j<=3;j++) for(int i=-3;i<=3;i++){ vec2 k=c+vec2(float(i),float(j)), e=g-(k+.5);
-      float w=exp(-dot(e,e)/(2.*flou*flou)); somme+=lire(k)*w; poids+=w; }
-    float joint=smoothstep(0.,.10,min(fract(u.y*n),1.-fract(u.y*n))*16.);
-    vec3 depoli=(vec3(.13,.127,.122)+somme/poids*1.12)*mix(.55,1.,joint);
-    gl_FragColor=vec4(mix(nu,depoli,plexi),1.); }` }));
-facade.position.z = 0.183; scene.add(facade);
-// Plaques de plexi : une par module, 3 mm, juste devant les LED.
-const plaques = corps.map(g => { const p = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.594, 0.03), mat(0xd8dcdc, 0.35)); p.position.z = 0.196; p.visible = false; g.add(p); return p; });
-let plexi = false;
-$('plexi').onclick = () => {
-  plexi = !plexi; $('plexi').setAttribute('aria-pressed', plexi); $('flouBloc').hidden = !plexi;
-  plaques.forEach(p => p.visible = plexi); facade.material.uniforms.plexi.value = +plexi; facade.position.z = plexi ? 0.213 : 0.183;
-};
-$('flou').oninput = e => facade.material.uniforms.flou.value = +e.target.value;
-// Module strobe : même carré, trois barres de LED blanches tournées vers le haut, radiateur derrière.
-const strobe = new THREE.Group(); strobe.visible = false; scene.add(strobe);
+  fragmentShader: `uniform sampler2D led;uniform float plexi,flou;uniform vec2 coin;varying vec2 u;
+  vec3 lire(vec2 c){ return texture2D(led,(coin+clamp(c,0.,15.)+.5)/vec2(${LW}.,${LH}.)).rgb; }
+  void main(){ vec2 g=u*16., c=floor(g), d=abs(fract(g)-.5); vec3 col;
+    if(plexi<.5){ // Case nue : elle s'assombrit un peu vers son bord.
+      float bord=1.-smoothstep(.30,.50,max(d.x,d.y)), coeur=1.-smoothstep(0.,.62,length(d));
+      col=vec3(.09,.085,.08)+lire(c)*(.72+.5*coeur)*mix(.62,1.,bord);
+    } else {      // Plexi sablé : chaque point mélange les LED voisines du même module.
+      vec3 s=vec3(0.); float p=0.;
+      for(int j=-3;j<=3;j++) for(int i=-3;i<=3;i++){ vec2 k=c+vec2(float(i),float(j)), e=g-(k+.5); float w=exp(-dot(e,e)/(2.*flou*flou)); s+=lire(k)*w; p+=w; }
+      vec2 b=min(u,1.-u)*16.; col=(vec3(.13,.127,.122)+s/p*1.12)*mix(.6,1.,smoothstep(0.,.10,min(b.x,b.y)));
+    }
+    gl_FragColor=vec4(col,1.); }`
+});
+let loquets = [], plaques = [], faces = [], plexi = false;
+function module3D(x, y, type, dessus, dedans) {
+  const g = new THREE.Group();
+  if (type === 'strobe') g.add(strobe.clone());
+  else {
+    g.add(new THREE.Mesh(geoCorps, ivoire));
+    const f = new THREE.Mesh(geoFace, facadeMat(dedans[0], dedans[1])); f.position.z = plexi ? 0.213 : 0.183; g.add(f); faces.push(f);
+    const p = new THREE.Mesh(geoDalle, dalle); p.position.z = 0.196; p.visible = plexi; g.add(p); plaques.push(p);
+    const d = new THREE.Group(); d.rotation.y = Math.PI; d.position.z = -0.181; g.add(d);
+    for (const q of geoDos) d.add(new THREE.Mesh(q, creux));
+    LOQUETS.forEach(([lx, ly], k) => {
+      const l = new THREE.Group(); l.position.set(lx, ly, 0.004); l.add(new THREE.Mesh(formeLoquet, corail));
+      const a = new THREE.Mesh(geoPrise, corail); a.position.set(0.16, 0, 0.045); l.add(a); const v = new THREE.Mesh(geoVis, acier); v.position.z = 0.024; l.add(v);
+      const ferme = k === 0 ? Math.PI / 2 : 0, cible = ferme + (dessus[k] ? 0 : Math.PI); l.rotation.z = ferme + Math.PI; d.add(l); loquets.push({ l, cible });
+    });
+  }
+  return g;
+}
+
+/* Module strobe : trois barres de LED blanches tournées vers le haut, radiateur derrière. */
+const strobe = new THREE.Group();
 const cadreS = new THREE.Shape([[-B, -B], [B, -B], [B, B], [-B, B]].map(q => new THREE.Vector2(...q)));
 cadreS.holes.push(new THREE.Path([[-B + 0.035, -B + 0.035], [B - 0.035, -B + 0.035], [B - 0.035, B - 0.035], [-B + 0.035, B - 0.035]].map(q => new THREE.Vector2(...q))));
 const coqueS = new THREE.Mesh(new THREE.ExtrudeGeometry(cadreS, { depth: 0.48, bevelEnabled: false }), mat(0xf3efe6)); coqueS.position.z = -0.3; strobe.add(coqueS);
@@ -400,18 +524,15 @@ for (const [bas, haut, fort] of [[0.72, 2.7, 0.5], [0.55, 2.0, 0.7], [0.35, 1.3,
   faisceau.add(new THREE.Mesh(g, voile));
 }
 faisceau.position.z = 0.15; faisceau.rotation.x = 65 * Math.PI / 180; strobe.add(faisceau);
-const eclair = new THREE.PointLight(0xffffff, 0, 30); eclair.position.set(0, 0.6, 2); strobe.add(eclair);
+const eclair = new THREE.PointLight(0xffffff, 0, 30); scene.add(eclair);
 
-/* ---------- STROBE : trois sécurités, la limite est la même partout ---------- */
 const MINI = 0.25;                            // 0,25 s entre deux flashs : jamais plus de 4 par seconde
 let strobeLa = false, flashs = false, surMusique = false, prevenu = false, dernierFlash = -9, phase = 0, eclat = 0;
 $('cadence').oninput = e => $('cadenceVal').textContent = e.target.value.replace('.', ',');
 function boutonsStrobe() {
-  $('module').setAttribute('aria-pressed', strobeLa); $('flash').hidden = $('rythme').hidden = !strobeLa;
-  $('flash').setAttribute('aria-pressed', flashs); $('flash').textContent = flashs ? 'Arrêter les flashs' : 'Lancer les flashs';
-  $('rythme').setAttribute('aria-pressed', surMusique); $('cadenceBloc').hidden = !strobeLa || surMusique;
+  $('blocStrobe').hidden = !strobeLa; $('cadenceBloc').hidden = surMusique;
+  $('flash').setAttribute('aria-pressed', flashs); $('flash').textContent = flashs ? 'Arrêter les flashs' : 'Lancer les flashs'; $('rythme').setAttribute('aria-pressed', surMusique);
 }
-$('module').onclick = () => { strobeLa = !strobeLa; flashs = prevenu = false; eclat = 0; empiler(); boutonsStrobe(); if (strobeLa) dire('Module strobe en haut, à la place du quatrième module LED.'); };
 $('flash').onclick = () => {
   if (flashs) { flashs = prevenu = false; dire('Flashs arrêtés.'); }
   else if (!prevenu) { prevenu = true; dire('Attention : flashs blancs, risque de crise pour les personnes photosensibles. Clique encore pour lancer.'); }
@@ -422,62 +543,81 @@ $('rythme').onclick = () => { surMusique = !surMusique; boutonsStrobe(); };
 function strober(t, dt) {
   if (flashs) {
     phase += dt * Math.min(4, +$('cadence').value);
-    const veut = surMusique ? temps && !!noeud : phase >= 1;
-    if (veut && t - dernierFlash >= MINI) { dernierFlash = t; phase = 0; eclat = 1; }
+    if ((surMusique ? temps && !!noeud : phase >= 1) && t - dernierFlash >= MINI) { dernierFlash = t; phase = 0; eclat = 1; }
   }
   const v = eclat > 0.4 ? 1 : 0; eclat = Math.max(0, eclat - dt * 9);
   lampe.emissiveIntensity = v * 3; voile.opacity = v * 0.3; eclair.intensity = v * 45;
 }
 
-const halo = new THREE.PointLight(0xffffff, 0, 9); scene.add(halo);
-
-let nb = MAX, angle = -0.32, haut = 0.12, prise = null, vise = null;
-$('dos').onclick = () => { const face = Math.cos(vise ?? angle) > 0; vise = face ? Math.PI - 0.32 : -0.32; };
-function empiler() {
-  if (strobeLa && +$('modules').value > 3) $('modules').value = 3;   // le strobe prend la place d'un module
-  $('modules').max = strobeLa ? 3 : 4;
-  nb = +$('modules').value; strobe.visible = strobeLa; strobe.position.y = PIED + T * (nb + 0.5);
-  corps.forEach((g, i) => g.visible = i < nb);
-  facade.geometry.dispose(); facade.geometry = new THREE.PlaneGeometry(1.6, T * nb);
-  facade.position.y = PIED + T * nb / 2; facade.material.uniforms.n.value = nb;
+/* Tout reconstruire après un changement de forme. */
+const cible = new THREE.Vector3(0, 3, 0), vu = new THREE.Vector3(0, 3, 0); let recul = 15, reculVu = 15;
+const halo = new THREE.PointLight(0xffffff, 22, 9); scene.add(halo);
+function refaire() {
+  for (const f of faces) f.material.dispose();
+  assemblage.clear(); loquets = []; plaques = []; faces = [];
+  const cases = [...plan].map(([k, t]) => { const [x, y] = k.split(',').map(Number); return { x, y, t }; });
+  const res = cases.length && !auMur ? resoudre(cases) : { liens: [], tenu: new Set(cases.keys()), bas: 0 };
+  // Grille 2D
+  for (const d of cellules) {
+    const k = cle(+d.dataset.x, +d.dataset.y), t = plan.get(k), i = cases.findIndex(m => cle(m.x, m.y) === k);
+    d.replaceChildren(); d.classList.toggle('seul', i >= 0 && !res.tenu.has(i));
+    d.setAttribute('aria-label', `Colonne ${+d.dataset.x + 1}, étage ${+d.dataset.y + 1} : ` + (t === 'led' ? 'module LED' : t === 'strobe' ? 'strobe' : 'vide'));
+    if (t) { const e = document.createElement('i'); e.className = t; d.append(e); }
+    for (const l of res.liens) if (l.i === i && l.sens !== 'sol') { const b = document.createElement('b'); b.className = l.sens + (l.effort > MAXI ? ' fort' : l.effort > MAXI / 2 ? ' moyen' : ''); b.title = Math.round(l.effort) + ' N'; d.append(b); }
+  }
+  bilan(cases, res);
+  strobeLa = cases.some(m => m.t === 'strobe'); if (!strobeLa) { flashs = prevenu = false; eclat = 0; } boutonsStrobe();
+  try { localStorage.setItem('pillarled-forme', JSON.stringify([...plan])); } catch { }
+  paroi.visible = auMur; sol.visible = true;
+  if (!cases.length) return;
+  const x0 = Math.min(...cases.map(m => m.x)), x1 = Math.max(...cases.map(m => m.x)), y0 = Math.min(...cases.map(m => m.y)), y1 = Math.max(...cases.map(m => m.y));
+  W = (x1 - x0 + 1) * 16; H = (y1 - y0 + 1) * 16;
+  const pied = auMur ? 2.2 : PIED, X = x => (x - (x0 + x1) / 2) * T, Y = y => pied + (y - y0 + 0.5) * T;
+  for (const m of cases) {
+    // Vu du dos, « à droite » est à gauche de face : le loquet de côté va vers x - 1.
+    const g = module3D(m.x, m.y, m.t, [plan.has(cle(m.x, m.y + 1)), plan.has(cle(m.x - 1, m.y))], [(m.x - x0) * 16, (m.y - y0) * 16]);
+    g.position.set(X(m.x), Y(m.y), 0); assemblage.add(g); if (m.t === 'strobe') eclair.position.set(X(m.x), Y(m.y) + 0.6, 2);
+  }
+  if (!auMur) for (let x = x0; x <= x1; x++) if (plan.has(cle(x, y0)) && !plan.has(cle(x - 1, y0))) {   // un socle par groupe posé
+    let f = x; while (plan.has(cle(f + 1, y0))) f++;
+    const s = new THREE.Mesh(new THREE.BoxGeometry((f - x + 1) * T + 0.4, PIED, 2.1), sable); s.position.set((X(x) + X(f)) / 2, PIED / 2, 0); assemblage.add(s);
+  }
+  const l = (x1 - x0 + 1) * T + 1, h = (y1 - y0 + 1) * T + pied * (auMur ? 0 : 1) + 1.1; cible.set(0, auMur ? (Y(y0) + Y(y1)) / 2 : h / 2 - 0.1, 0); taillesVue = [l, h]; cadrer(); halo.position.set(0, pied + 0.9, 1.6);
 }
-$('modules').oninput = empiler; empiler();
-const cv = $('scene');
+let taillesVue = [3, 8];
+function cadrer() { const t = Math.tan(16 * Math.PI / 180); recul = Math.max(7, taillesVue[1] / 2 / t * 1.08, taillesVue[0] / 2 / t / cam.aspect * 1.08) + 1; }
+
+$('plexi').onclick = () => {
+  plexi = !plexi; $('plexi').setAttribute('aria-pressed', plexi); $('flouBloc').hidden = !plexi; commun.plexi.value = +plexi;
+  plaques.forEach(p => p.visible = plexi); faces.forEach(f => f.position.z = plexi ? 0.213 : 0.183);
+};
+$('flou').oninput = e => commun.flou.value = +e.target.value;
+let angle = -0.32, haut = 0.1, prise = null, vise = null, zoom = 1; const cv = $('scene');
+$('dos').onclick = () => { vise = Math.cos(vise ?? angle) > 0 ? Math.PI - 0.32 : -0.32; };
 cv.onpointerdown = e => { vise = null; prise = [e.clientX, e.clientY, angle, haut]; cv.setPointerCapture(e.pointerId); };
 cv.onpointermove = e => { if (prise) { angle = prise[2] - (e.clientX - prise[0]) * 0.008; haut = Math.max(-0.02, Math.min(1.1, prise[3] + (e.clientY - prise[1]) * 0.006)); } };
 cv.onpointerup = cv.onpointercancel = () => prise = null;
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.35, Math.min(2, zoom * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+function taille() { const w = cv.parentNode.clientWidth, h = cv.parentNode.clientHeight; rendu.setPixelRatio(Math.min(devicePixelRatio, 2)); rendu.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); cadrer(); }
+const ro = new ResizeObserver(taille); ro.observe(cv.parentNode);
 
-function taille() {
-  const w = cv.parentNode.clientWidth, h = cv.parentNode.clientHeight;
-  rendu.setPixelRatio(Math.min(devicePixelRatio, 2)); rendu.setSize(w, h, false);
-  cam.aspect = w / h; cam.updateProjectionMatrix();
-}
-new ResizeObserver(taille).observe(cv.parentNode); taille();
+charger(FORMES.Colonne);
+try { const m = JSON.parse(localStorage.getItem('pillarled-forme')); if (Array.isArray(m) && m.length) { const bon = m.filter(([k, t]) => { const [x, y] = String(k).split(',').map(Number); return x >= 0 && x < GX && y >= 0 && y < GY && (t === 'led' || t === 'strobe'); }); if (bon.length) plan = new Map(bon); } } catch { }
+taille(); refaire(); vu.copy(cible); reculVu = recul;
 
-/* ---------- 5. BOUCLE : analyser -> peindre -> afficher ---------- */
+/* ---------- 7. BOUCLE : analyser -> peindre -> afficher ---------- */
 let avant = performance.now();
 function image(ms) {
   const dt = Math.min(0.05, Math.max(0, (ms - avant) / 1000)); avant = ms;
-  analyser16(ms / 1000, dt);
-  strober(ms / 1000, dt);
-  PRESETS[preset](16 * nb, ms / 1000, dt);
-  verre.needsUpdate = true;
+  analyser16(ms / 1000, dt); strober(ms / 1000, dt); PRESETS[preset](ms / 1000, dt); verre.needsUpdate = true;
+  let r = 0, v = 0, b = 0, n = 0; for (let y = 2; y < H; y += 5) for (let x = 2; x < W; x += 5) { const i = (y * LW + x) * 4; r += px[i]; v += px[i + 1]; b += px[i + 2]; n++; }
+  halo.color.setRGB(r / n / 255, v / n / 255, b / n / 255);
+  for (const q of loquets) q.l.rotation.z += (q.cible - q.l.rotation.z) * (1 - Math.exp(-dt * 7));   // un loquet se ferme s'il a un voisin
   if (vise !== null) { angle += (vise - angle) * (1 - Math.exp(-dt * 6)); if (Math.abs(vise - angle) < 0.002) vise = null; }
-  $('dos').setAttribute('aria-pressed', Math.cos(vise ?? angle) < 0);
-  // Un loquet se ferme quand il a un voisin : ici, le module du dessus.
-  for (const q of loquets) {
-    const cible = q.ferme + (q.k === 0 && (q.i < nb - 1 || (strobeLa && q.i === nb - 1)) ? 0 : Math.PI);
-    q.l.rotation.z += (cible - q.l.rotation.z) * (1 - Math.exp(-dt * 7));
-  }
-  let r = 0, v = 0, b = 0; const total = COLS * 16 * nb;
-  for (let i = 0; i < total * 4; i += 4) { r += px[i]; v += px[i + 1]; b += px[i + 2]; }
-  halo.color.setRGB(r / total / 255, v / total / 255, b / total / 255);
-  halo.intensity = 22; halo.position.set(0, PIED + 0.9, 1.6);
-  const H = PIED + T * MAX, dist = cam.aspect < 1 ? 17 : 15;
-  cam.position.set(Math.sin(angle) * Math.cos(haut) * dist, H / 2 + Math.sin(haut) * dist, Math.cos(angle) * Math.cos(haut) * dist);
-  cam.lookAt(0, H / 2 + (cam.aspect < 1 ? 0.75 : 0.35), 0);
-  rendu.render(scene, cam);
-  requestAnimationFrame(image);
+  $('dos').setAttribute('aria-pressed', Math.cos(vise ?? angle) < 0); if (auMur) paroi.visible = Math.cos(angle) > 0;
+  const k = 1 - Math.exp(-dt * 6); vu.lerp(cible, k); reculVu += (recul * zoom - reculVu) * k;
+  cam.position.set(vu.x + Math.sin(angle) * Math.cos(haut) * reculVu, vu.y + Math.sin(haut) * reculVu, Math.cos(angle) * Math.cos(haut) * reculVu);
+  cam.lookAt(vu); rendu.render(scene, cam); requestAnimationFrame(image);
 }
 requestAnimationFrame(image);
 }
