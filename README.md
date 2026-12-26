@@ -168,14 +168,14 @@ Fichiers dans `stl/fixation-murale`, en PETG. Commencer par `essai_clip_dos.stl`
 
 ## Matériel prévu par module
 
-Liens, prix et total : ouvrir `docs/materiel.html`. Notes d'achat : `docs/composants.md`.
+**[Composants, liens et prix](docs/composants.md)**, par module et par pied. Pour calculer un autre nombre de modules : ouvrir `docs/materiel.html` dans un navigateur.
 
 - Matrice WS2812B souple 16 × 16, 5 V
 - ESP32-C3 SuperMini
 - Convertisseur 24 V vers 5 V
 - Contacts à ressort sans aimant, un jeu par côté
 
-Le socle contient un ESP32, un micro INMP441 et l'arrivée 24 V.
+L'arrivée 24 V est dans chaque pied. Un seul pied contient aussi le cerveau : un ESP32 et un micro INMP441.
 
 ## Avant de fabriquer un module
 
@@ -201,8 +201,8 @@ Faire vérifier l'électricité par une personne qualifiée avant tout usage en 
 - `modele-3d/plexi-amovible` : cadre, cerclage à clips et plaque de plexi
 - `modele-3d/attaches` : les premières attaches, écartées
 - `docs/prompt-interface-web.md` : consigne pour créer l'interface web de la puce
-- `docs/materiel.html` : liste d'achat avec prix, total et temps d'impression
-- `docs/composants.md` : notes d'achat
+- `docs/materiel.html` : calcul du panier selon le nombre de modules, protections 24 V et temps d'impression
+- `docs/composants.md` : composants, liens et prix, lisible sur GitHub
 - `stl` : pièces pour un slicer ou Blender, en millimètres
 
 Les fichiers de `modele-3d` sont écrits en Partdown, un langage de CAO en texte, pour l'éditeur 3D Builds.
