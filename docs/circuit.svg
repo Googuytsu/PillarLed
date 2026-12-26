@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 1240" font-family="Segoe UI, Arial, sans-serif"><title>Circuit électrique de PillarLed</title><rect width="1420" height="1240" fill="#fff"/>
+<text x="40" y="48" font-size="26" fill="#222222" text-anchor="start" font-weight="700">Le trajet de l’électricité dans PillarLed</text>
+<polyline points="40,76 68,76" fill="none" stroke="#c62828" stroke-width="4" stroke-linejoin="round"/>
+<text x="76" y="81" font-size="14" fill="#222222" text-anchor="start">+24 V</text>
+<polyline points="175,76 203,76" fill="none" stroke="#e07b00" stroke-width="4" stroke-linejoin="round"/>
+<text x="211" y="81" font-size="14" fill="#222222" text-anchor="start">+5 V</text>
+<polyline points="300,76 328,76" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<text x="336" y="81" font-size="14" fill="#222222" text-anchor="start">masse (retour)</text>
+<polyline points="490,76 518,76" fill="none" stroke="#1565c0" stroke-width="4" stroke-linejoin="round"/>
+<text x="526" y="81" font-size="14" fill="#222222" text-anchor="start">données</text>
+<polyline points="610,76 638,76" fill="none" stroke="#8e24aa" stroke-width="4" stroke-linejoin="round"/>
+<text x="646" y="81" font-size="14" fill="#222222" text-anchor="start">+3,3 V</text>
+<text x="40" y="130" font-size="20" fill="#222222" text-anchor="start" font-weight="700">1. Du secteur au dernier module</text>
+<rect x="300" y="150" width="400" height="395" rx="14" fill="#f4efe4" stroke="#b9ab8c" stroke-width="2"/>
+<text x="500" y="174" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Pied et boîtier maître</text>
+<polyline points="105,225 140,225" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round"/>
+<rect x="30" y="195" width="85" height="60" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="72.5" y="220.5" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Secteur</text>
+<text x="72.5" y="239.5" font-size="13" fill="#222222" text-anchor="middle">230 V</text>
+<polyline points="270,215 1355,215" fill="none" stroke="#c62828" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="270,245 1355,245" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<rect x="140" y="190" width="135" height="80" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="207.5" y="216.0" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Alimentation</text>
+<text x="207.5" y="235.0" font-size="13" fill="#222222" text-anchor="middle">24 V</text>
+<text x="207.5" y="254.0" font-size="13" fill="#222222" text-anchor="middle">2,5 A pour 4</text>
+<rect x="320" y="190" width="90" height="80" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="365.0" y="225.5" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Prise</text>
+<text x="365.0" y="244.5" font-size="13" fill="#222222" text-anchor="middle">5,5 × 2,1</text>
+<rect x="450" y="185" width="105" height="45" rx="8" fill="#ffe3e0" stroke="#c62828" stroke-width="2"/>
+<text x="502.5" y="203.0" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Fusible</text>
+<text x="502.5" y="222.0" font-size="13" fill="#222222" text-anchor="middle">2 A ou 3 A*</text>
+<rect x="615" y="190" width="66" height="80" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="648.0" y="225.5" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Plots</text>
+<text x="648.0" y="244.5" font-size="13" fill="#222222" text-anchor="middle">du pied</text>
+<path d="M428,207 L443,215 L428,223 Z" fill="#c62828"/>
+<path d="M581,207 L596,215 L581,223 Z" fill="#c62828"/>
+<rect x="760" y="185" width="115" height="90" rx="8" fill="#e8f1fb" stroke="#1565c0" stroke-width="2"/>
+<text x="817.5" y="225.5" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Module 1</text>
+<text x="817.5" y="244.5" font-size="13" fill="#222222" text-anchor="middle">0,45 A</text>
+<path d="M739,207 L754,215 L739,223 Z" fill="#c62828"/>
+<path d="M738,237 L723,245 L738,253 Z" fill="#222222"/>
+<polyline points="681,264 760,264" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+<rect x="915" y="185" width="115" height="90" rx="8" fill="#e8f1fb" stroke="#1565c0" stroke-width="2"/>
+<text x="972.5" y="225.5" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Module 2</text>
+<text x="972.5" y="244.5" font-size="13" fill="#222222" text-anchor="middle">0,45 A</text>
+<path d="M894,207 L909,215 L894,223 Z" fill="#c62828"/>
+<path d="M893,237 L878,245 L893,253 Z" fill="#222222"/>
+<polyline points="875,264 915,264" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+<rect x="1070" y="185" width="115" height="90" rx="8" fill="#e8f1fb" stroke="#1565c0" stroke-width="2"/>
+<text x="1127.5" y="225.5" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Module 3</text>
+<text x="1127.5" y="244.5" font-size="13" fill="#222222" text-anchor="middle">0,45 A</text>
+<path d="M1049,207 L1064,215 L1049,223 Z" fill="#c62828"/>
+<path d="M1048,237 L1033,245 L1048,253 Z" fill="#222222"/>
+<polyline points="1030,264 1070,264" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+<rect x="1225" y="185" width="115" height="90" rx="8" fill="#e8f1fb" stroke="#1565c0" stroke-width="2"/>
+<text x="1282.5" y="225.5" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Module 4</text>
+<text x="1282.5" y="244.5" font-size="13" fill="#222222" text-anchor="middle">0,45 A</text>
+<path d="M1204,207 L1219,215 L1204,223 Z" fill="#c62828"/>
+<path d="M1203,237 L1188,245 L1203,253 Z" fill="#222222"/>
+<polyline points="1185,264 1225,264" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="580,489 648,489 648,270" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+<rect x="1355" y="195" width="50" height="70" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="1380.0" y="235.0" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Cache</text>
+<text x="1050" y="305" font-size="13" fill="#1565c0" text-anchor="middle">Données : un fil séparé entre deux voisins, pour se repérer. Le rythme passe par radio.</text>
+<text x="735" y="176" font-size="13" fill="#c62828" text-anchor="middle">1,8 A</text>
+<text x="895" y="176" font-size="13" fill="#c62828" text-anchor="middle">1,35 A</text>
+<text x="1050" y="176" font-size="13" fill="#c62828" text-anchor="middle">0,9 A</text>
+<text x="1205" y="176" font-size="13" fill="#c62828" text-anchor="middle">0,45 A</text>
+<polyline points="580,215 580,340 555,340" fill="none" stroke="#c62828" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="580" cy="215" r="6" fill="#c62828"/>
+<polyline points="430,245 430,320 312,320 312,490 330,490" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="430" cy="245" r="6" fill="#222222"/>
+<rect x="440" y="318" width="115" height="45" rx="8" fill="#ffe3e0" stroke="#c62828" stroke-width="2"/>
+<text x="497.5" y="345.5" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">PTC 0,9 A</text>
+<polyline points="497,363 497,383" fill="none" stroke="#c62828" stroke-width="4" stroke-linejoin="round"/>
+<rect x="400" y="383" width="195" height="45" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="497.5" y="401.0" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Convertisseur 5 V</text>
+<text x="497.5" y="420.0" font-size="13" fill="#222222" text-anchor="middle">+ TVS et condensateur</text>
+<polyline points="312,405 400,405" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="312" cy="405" r="6" fill="#222222"/>
+<polyline points="497,428 497,462" fill="none" stroke="#e07b00" stroke-width="4" stroke-linejoin="round"/>
+<rect x="420" y="462" width="160" height="54" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="500.0" y="484.5" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">ESP32 maître</text>
+<text x="500.0" y="503.5" font-size="13" fill="#222222" text-anchor="middle">1 kΩ → GPIO 27</text>
+<rect x="330" y="462" width="70" height="54" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="365.0" y="484.5" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Micro</text>
+<text x="365.0" y="503.5" font-size="13" fill="#222222" text-anchor="middle">3,3 V</text>
+<polyline points="420,478 400,478" fill="none" stroke="#8e24aa" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="312,490 330,490" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="400,502 420,502" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round"/>
+<text x="740" y="372" font-size="14" fill="#222222" text-anchor="start">Lecture : le courant part par le fil rouge, chaque module en prend sa part,</text>
+<text x="740" y="392" font-size="14" fill="#222222" text-anchor="start">le reste continue vers le suivant. Il revient par le fil noir.</text>
+<text x="740" y="424" font-size="14" fill="#222222" text-anchor="start" font-weight="700">C’est un montage en parallèle : tous les modules reçoivent 24 V.</text>
+<text x="740" y="456" font-size="14" fill="#222222" text-anchor="start">* Fusible : 2 A jusqu’à deux modules, 3 A pour trois ou quatre.</text>
+<text x="740" y="488" font-size="14" fill="#222222" text-anchor="start">Un seul groupe de quatre modules par alimentation.</text>
+<text x="40" y="600" font-size="20" fill="#222222" text-anchor="start" font-weight="700">2. À l’intérieur d’un module LED</text>
+<rect x="150" y="620" width="1130" height="560" rx="14" fill="#e8f1fb" stroke="#1565c0" stroke-width="2"/>
+<polyline points="90,665 1330,665" fill="none" stroke="#c62828" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="90,1010 1330,1010" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<rect x="30" y="640" width="100" height="400" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="80.0" y="797.5" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Broches</text>
+<text x="80.0" y="816.5" font-size="13" fill="#222222" text-anchor="middle">bas et gauche</text>
+<text x="80.0" y="835.5" font-size="13" fill="#222222" text-anchor="middle"></text>
+<text x="80.0" y="854.5" font-size="13" fill="#222222" text-anchor="middle">1 et 5 : +24 V</text>
+<text x="80.0" y="873.5" font-size="13" fill="#222222" text-anchor="middle">2 et 4 : masse</text>
+<text x="80.0" y="892.5" font-size="13" fill="#222222" text-anchor="middle">3 : données</text>
+<rect x="1300" y="640" width="90" height="400" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="1345.0" y="797.5" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Plots</text>
+<text x="1345.0" y="816.5" font-size="13" fill="#222222" text-anchor="middle">haut et</text>
+<text x="1345.0" y="835.5" font-size="13" fill="#222222" text-anchor="middle">droite</text>
+<text x="1345.0" y="854.5" font-size="13" fill="#222222" text-anchor="middle"></text>
+<text x="1345.0" y="873.5" font-size="13" fill="#222222" text-anchor="middle">même</text>
+<text x="1345.0" y="892.5" font-size="13" fill="#222222" text-anchor="middle">brochage</text>
+<path d="M693,657 L708,665 L693,673 Z" fill="#c62828"/>
+<text x="720" y="653" font-size="14" fill="#c62828" text-anchor="middle">le +24 V traverse le module et continue vers le suivant</text>
+<text x="720" y="1034" font-size="14" fill="#222222" text-anchor="middle">la masse revient au pied par le même chemin</text>
+<polyline points="200,665 200,775 700,775" fill="none" stroke="#c62828" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="200" cy="665" r="6" fill="#c62828"/>
+<path d="M201,767 L216,775 L201,783 Z" fill="#c62828"/>
+<rect x="225" y="745" width="110" height="60" rx="8" fill="#ffe3e0" stroke="#c62828" stroke-width="2"/>
+<text x="280.0" y="770.5" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">PTC</text>
+<text x="280.0" y="789.5" font-size="13" fill="#222222" text-anchor="middle">0,9 A</text>
+<rect x="365" y="745" width="120" height="60" rx="8" fill="#ffe3e0" stroke="#c62828" stroke-width="2"/>
+<text x="425.0" y="770.5" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Coupure</text>
+<text x="425.0" y="789.5" font-size="13" fill="#222222" text-anchor="middle">thermique 60 °C</text>
+<circle cx="530" cy="775" r="6" fill="#c62828"/>
+<polyline points="530,775 530,850" fill="none" stroke="#c62828" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="530,905 530,1010" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="530" cy="1010" r="6" fill="#222222"/>
+<rect x="492" y="850" width="76" height="55" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="530.0" y="873.0" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">TVS</text>
+<text x="530.0" y="892.0" font-size="13" fill="#222222" text-anchor="middle">30 V</text>
+<circle cx="620" cy="775" r="6" fill="#c62828"/>
+<polyline points="620,775 620,850" fill="none" stroke="#c62828" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="620,905 620,1010" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="620" cy="1010" r="6" fill="#222222"/>
+<rect x="582" y="850" width="76" height="55" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="620.0" y="873.0" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">100 µF</text>
+<text x="620.0" y="892.0" font-size="13" fill="#222222" text-anchor="middle">50 V</text>
+<rect x="700" y="730" width="140" height="90" rx="8" fill="#fff3df" stroke="#e07b00" stroke-width="2"/>
+<text x="770.0" y="761.0" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Convertisseur</text>
+<text x="770.0" y="780.0" font-size="13" fill="#222222" text-anchor="middle">24 V → 5 V</text>
+<text x="770.0" y="799.0" font-size="13" fill="#222222" text-anchor="middle">limité vers 2 A</text>
+<polyline points="770,820 770,1010" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="770" cy="1010" r="6" fill="#222222"/>
+<polyline points="840,775 1090,775" fill="none" stroke="#e07b00" stroke-width="4" stroke-linejoin="round"/>
+<path d="M1071,767 L1086,775 L1071,783 Z" fill="#e07b00"/>
+<circle cx="885" cy="775" r="6" fill="#e07b00"/>
+<polyline points="885,775 885,850" fill="none" stroke="#e07b00" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="885,905 885,1010" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="885" cy="1010" r="6" fill="#222222"/>
+<rect x="845" y="850" width="80" height="55" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="885.0" y="873.0" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">1000 µF</text>
+<text x="885.0" y="892.0" font-size="13" fill="#222222" text-anchor="middle">25 V</text>
+<circle cx="975" cy="775" r="6" fill="#e07b00"/>
+<polyline points="975,775 975,850" fill="none" stroke="#e07b00" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="975,905 975,1010" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="975" cy="1010" r="6" fill="#222222"/>
+<rect x="935" y="850" width="80" height="55" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="975.0" y="873.0" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">TVS</text>
+<text x="975.0" y="892.0" font-size="13" fill="#222222" text-anchor="middle">6,8 V</text>
+<rect x="1090" y="730" width="165" height="85" rx="8" fill="#fff3df" stroke="#e07b00" stroke-width="2"/>
+<text x="1172.5" y="768.0" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">256 LED WS2812B</text>
+<text x="1172.5" y="787.0" font-size="13" fill="#222222" text-anchor="middle">1,6 A au plus</text>
+<circle cx="1045" cy="775" r="6" fill="#e07b00"/>
+<polyline points="1045,775 1045,905 1090,905" fill="none" stroke="#e07b00" stroke-width="4" stroke-linejoin="round"/>
+<path d="M1073,897 L1088,905 L1073,913 Z" fill="#e07b00"/>
+<rect x="1090" y="870" width="165" height="75" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="1172.5" y="903.0" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">ESP32-C3</text>
+<text x="1172.5" y="922.0" font-size="13" fill="#222222" text-anchor="middle">0,35 A au plus</text>
+<polyline points="1172,945 1172,1010" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="1172" cy="1010" r="6" fill="#222222"/>
+<polyline points="1255,755 1270,755 1270,1010" fill="none" stroke="#222222" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="1270" cy="1010" r="6" fill="#222222"/>
+<polyline points="1215,870 1215,815" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+<text x="1207" y="850" font-size="12" fill="#1565c0" text-anchor="end">GPIO 4, 330 Ω</text>
+<polyline points="1130,945 1130,985" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+<path d="M1130,985 V1000 A10,10 0 0 1 1130,1020 V1085" fill="none" stroke="#1565c0" stroke-width="3"/>
+<rect x="890" y="1085" width="350" height="70" rx="8" fill="#ffffff" stroke="#1565c0" stroke-width="2"/>
+<text x="1065.0" y="1106.0" font-size="15" fill="#222222" text-anchor="middle" font-weight="700">Quatre fils de données, 1 kΩ chacun</text>
+<text x="1065.0" y="1125.0" font-size="13" fill="#222222" text-anchor="middle">bas GPIO 0 · haut GPIO 1</text>
+<text x="1065.0" y="1144.0" font-size="13" fill="#222222" text-anchor="middle">gauche GPIO 3 · droite GPIO 5</text>
+<polyline points="890,1105 80,1105 80,1040" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="1240,1105 1345,1105 1345,1040" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>
+<text x="480" y="1140" font-size="14" fill="#1565c0" text-anchor="middle">Les données s’arrêtent à la puce : elles ne traversent pas le module.</text>
+<text x="40" y="1215" font-size="14" fill="#222222" text-anchor="start">Schéma de principe, jamais monté ni mesuré. Convertisseur à limiter vers 2 A. Débrancher avant d’ajouter ou d’enlever un module. À faire contrôler par une personne qualifiée.</text>
+</svg>

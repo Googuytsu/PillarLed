@@ -1,0 +1,13 @@
+partdown 2
+part "Panneau P3 64x64" {
+  // Waveshare RGB-Matrix-P3-64x64 : 192 x 192 x 14 mm, LED jusqu'au bord. Châssis simplifié d'après photo.
+  material "ABS"
+  color "#1b1b1d"
+  bought
+  designation "Panneau LED HUB75 P3, 64 x 64 pixels, 192 x 192 mm"
+  sketch face_plan on xz(0) { p = rect(192, 192) }
+  face = extrude(face_plan, 3)
+  sketch chassis_plan on xz(3) { c = rect(191.6, 191.6) - rect(163, 70, center: [0, 47]) - rect(163, 70, center: [0, -50]) }
+  chassis = extrude(chassis_plan, 11)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

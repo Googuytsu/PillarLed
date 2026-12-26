@@ -1,0 +1,90 @@
+partdown 2
+part "Cadre sans bord" {
+  material "PETG"
+  color "#cfc3ab"
+  made by print(walls: 5, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+  // Bord arrière de la coque du module.
+  sketch anneau_plan on xz(20) { a = rect(194, 194) - rect(188.8, 188.8) }
+  anneau = extrude(anneau_plan, 14)
+  // Jour du bouton, ouvert vers l'arrière : invisible de face.
+  sketch jour_plan on xz(34.1) { j = rect(10.2, 4, center: [51.8, 95.7]) }
+  jour = cut(jour_plan, depth: 7.3)
+  // Deux barres : elles se posent sur les crochets du dos.
+  sketch barres_plan on xz(29.4) { b = rect(191.2, 6.2, center: [0, -63.7]) + rect(191.2, 6.2, center: [0, 52.5]) }
+  barres = extrude(barres_plan, 4.6)
+  // Nervures : elles raidissent les barres et les relient aux côtés.
+  sketch nervures_plan on xz(20) { n = rect(191.2, 2.9, center: [0, -62.05]) + rect(191.2, 2.9, center: [0, 54.15]) }
+  nervures = extrude(nervures_plan, 14)
+  // Deux guides en bas, qui centrent la coque, et deux renforts autour du verrou.
+  sketch guides_plan on xz(20) { g = rect(3, 30, center: [51.9, -80.6]) + rect(3, 30, center: [-51.9, -80.6]) + rect(3, 42, center: [59.5, 75.1]) + rect(3, 42, center: [26.5, 75.1]) }
+  guides = extrude(guides_plan, 14)
+  // Verrou : une lame souple, une griffe et un bouton à pousser vers le côté.
+  sketch verrou_plan on xz(27.3) { v = polygon([[48, 54.1], [48, 55.6], [48, 69.1], [48, 83.4], [46, 85.4], [46, 87.1], [48, 87.1], [48, 94.1], [47.2, 94.1], [47.2, 97], [49, 97], [50, 95.8], [51, 97], [52.8, 97], [52.8, 94.1], [51, 94.1], [51, 69.1], [51, 55.6], [51, 54.1]]) }
+  verrou = extrude(verrou_plan, 6.7)
+  // Blocs qui portent les quatre cartes de contact : plots en haut et à droite, broches en bas et à gauche.
+  sketch blocs_plan on xz(20) {
+    haut = rect(18, 3.1, center: [0, 92.95])
+    droite = rect(3.1, 23, center: [92.95, -2.5])
+    bas = rect(18, 7.2, center: [0, -90.9])
+    gauche = rect(7.2, 12.8, center: [-90.9, 0])
+  }
+  blocs = extrude(blocs_plan, 14)
+  // why: les cartes de côté ont leurs broches rangées dans la profondeur. Au mur, le module descend de 8 mm : chaque broche reste ainsi dans sa voie et ne touche jamais le plot d'une autre.
+  // Avant du cadre, rentré de 1 mm : la ceinture glisse autour et affleure le côté.
+  sketch avant_plan on xz(14.1) { a = rect(192, 192) - rect(188.8, 188.8) }
+  avant = extrude(avant_plan, 6)
+  // Quatre pattes : le panneau LED s'y visse par l'arrière. Leur pente s'imprime sans support.
+  sketch patte_g_plan on xy(68.3) { p = polygon([[-79.5, -14.1], [-95, -14.1], [-95, -32.6], [-79.5, -17.1]]) }
+  patte_gh = extrude(patte_g_plan, 12)
+  sketch patte_gb_plan on xy(-79.4) { p = polygon([[-79.5, -14.1], [-95, -14.1], [-95, -32.6], [-79.5, -17.1]]) }
+  patte_gb = extrude(patte_gb_plan, 12)
+  sketch patte_d_plan on xy(-5.4) { p = polygon([[79.5, -14.1], [95, -14.1], [95, -32.6], [79.5, -17.1]]) }
+  patte_d = extrude(patte_d_plan, 12)
+  sketch patte_db_plan on xy(-79.4) { p = polygon([[79.5, -14.1], [95, -14.1], [95, -32.6], [79.5, -17.1]]) }
+  patte_db = extrude(patte_db_plan, 12)
+  // rough: trous lus sur une photo du panneau Waveshare. À remesurer sur le panneau reçu.
+  sketch vis_plan on xz(35) { t = repeat(circle(d: 3.8), at: [[-86, 74.3], [-86, -73.4], [86.4, 0.6], [86.4, -73.4]]) }
+  vis = cut(vis_plan, depth: 22)
+  sketch tetes_plan on xz(35) { t = repeat(circle(d: 6), at: [[-86, 74.3], [-86, -73.4], [86.4, 0.6], [86.4, -73.4]]) }
+  tetes = cut(tetes_plan, depth: 17.9)
+  // Huit rainures : les bosses de la ceinture s'y clipsent.
+  sketch rainures_plan on xz(18.5) { r = repeat(rect(1.4, 16), at: [[96, 60], [96, -60], [-96, 60], [-96, -60]]) + repeat(rect(16, 1.4), at: [[60, 96], [-60, 96], [60, -96], [-60, -96]]) }
+  rainures = cut(rainures_plan, depth: 2)
+  // Couloir ouvert vers le dos : les broches du voisin de droite y entrent sans toucher, puis montent la rampe.
+  sketch couloir_plan on xz(34.6) { c = polygon([[95.4, -11.5], [95.4, -7.1], [97, -4.7], [98.1, -4.7], [98.1, -11.5]]) }
+  couloir = cut(couloir_plan, depth: 15.5)
+  // Cartes à plots, posées par l'extérieur. L'appui des broches les pousse contre leur fond.
+  sketch plots_d_plan on xz(33.2) { c = rect(2.9, 7.9, center: [96.65, 0]) }
+  plots_d_loge = cut(plots_d_plan, depth: 14)
+  sketch fils_d_plan on xz(32.6) { c = rect(5, 5.2, center: [92.8, 0]) }
+  fils_d = cut(fils_d_plan, depth: 13.4)
+  sketch plots_h_plan on xz(31.05) { c = rect(13.3, 2.9, center: [0, 96.65]) }
+  plots_h_loge = cut(plots_h_plan, depth: 11.85)
+  sketch fils_h_plan on xz(29.7) { c = rect(10.8, 5, center: [0, 92.8]) }
+  fils_h = cut(fils_h_plan, depth: 10.5)
+  // Cartes à broches, glissées par l'avant dans une rainure.
+  sketch broches_g_plan on xz(33.2) { c = rect(1.75, 7.9, center: [-90.19, 0]) + rect(8, 3.1, center: [-95, 0]) }
+  broches_g_loge = cut(broches_g_plan, depth: 14)
+  sketch fils_g_plan on xz(32.6) { c = rect(4, 5.2, center: [-87.4, 0]) }
+  fils_g = cut(fils_g_plan, depth: 13.4)
+  sketch broches_b_plan on xz(31.05) { c = rect(13.3, 1.75, center: [0, -90.19]) }
+  broches_b_loge = cut(broches_b_plan, depth: 11.85)
+  sketch barrette_b_plan on xz(28.75) { c = rect(13, 8, center: [0, -95]) }
+  barrette_b = cut(barrette_b_plan, depth: 9.55)
+  sketch fils_b_plan on xz(29.7) { c = rect(10.8, 4, center: [0, -87.4]) }
+  fils_b = cut(fils_b_plan, depth: 10.5)
+  // Deux trous par côté pour le cache.
+  sketch caches_plan on xz(29.7) { t = repeat(rect(4, 4, center: [0, 0]), at: [[-16, 96], [16, 96], [-16, -96], [16, -96], [96, -16], [96, 16], [-96, -16], [-96, 16]]) }
+  caches = cut(caches_plan, depth: 5)
+  frame plots_d = place(origin: [96.8, -26.7, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame plots_h = place(origin: [0, -27.2, 96.8], z: [0, 0, 1], x: [1, 0, 0])
+  frame broches_g = place(origin: [-90.93, -26.7, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame broches_b = place(origin: [0, -27.2, -90.93], z: [0, 0, -1], x: [1, 0, 0])
+  frame cache_h = place(origin: [0, -27.2, 97], z: [0, 0, 1], x: [1, 0, 0])
+  frame cache_b = place(origin: [0, -27.2, -97], z: [0, 0, -1], x: [1, 0, 0])
+  frame cache_d = place(origin: [97, -27.2, 0], z: [1, 0, 0], x: [0, 0, 1])
+  frame cache_g = place(origin: [-97, -27.2, 0], z: [-1, 0, 0], x: [0, 0, 1])
+  frame print_bed = place(anneau.end, at: [0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

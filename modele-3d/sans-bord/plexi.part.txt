@@ -1,0 +1,11 @@
+partdown 2
+part "Plexi opale" {
+  // Collé sur la tranche de la ceinture, il va d'un bord à l'autre du module.
+  material "acrylic"
+  color "#f4f4f2"
+  bought
+  designation "Plexi opale 194 x 194 x 2 mm, découpé au laser"
+  sketch plan on xz(-8) { p = rect(194, 194) }
+  plaque = extrude(plan, 2)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

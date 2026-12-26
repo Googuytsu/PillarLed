@@ -104,14 +104,27 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;text-deco
 #vuCrete,#vuSeuil{width:3px;background:var(--ink)}
 #vuSeuil{background:var(--module)}
 #sature{color:#ff8a7d}
-nav{grid-area:nav;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav{grid-area:nav;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{border:0;min-height:50px;color:var(--soft);background:none}
 nav button[aria-selected=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 3px var(--ink)}
 #droite{display:contents}
 
+/* Vrais modules, sous WLED */
+input[type=text]{font:inherit;color:var(--ink);background:#000;border:1px solid var(--bord);border-radius:0;min-height:44px;padding:0 12px;flex:1;width:100%}
+#ajout button{flex:none}
+#adresses{list-style:none;margin:0;padding:0}
+#adresses li{display:flex;align-items:center;gap:10px;border-bottom:1px solid #262626;min-height:44px}
+#adresses span{flex:1;overflow-wrap:anywhere}
+#adresses small{display:block;color:var(--soft)}
+#adresses i{flex:none;width:9px;height:9px;background:var(--rouge)}
+#adresses li.ok i{background:#5fd38a}
+#adresses button{border:0;color:var(--soft)}
+#deplacer button{flex:1}
+#zones button.absent{box-shadow:inset 0 0 0 3px var(--rouge)}
+
 /* Un seul volet à la fois tant que l'écran est étroit */
 @media(max-width:899px){
- body:not([data-onglet=presets]) #p-presets,body:not([data-onglet=couleurs]) #p-couleurs,body:not([data-onglet=son]) #p-son{display:none}
+ body:not([data-onglet=presets]) #p-presets,body:not([data-onglet=couleurs]) #p-couleurs,body:not([data-onglet=son]) #p-son,body:not([data-onglet=modules]) #p-modules{display:none}
 }
 /* Téléphone couché : la forme à gauche, le reste à droite */
 @media(max-width:899px) and (max-height:520px) and (orientation:landscape){
@@ -128,7 +141,8 @@ nav button[aria-selected=true]{color:var(--ink);font-weight:600;box-shadow:inset
  #tete{padding:0;min-height:48px}
  #tete button{min-height:44px}
  section{padding:0}
- #p-son{flex:1;border-top:1px solid var(--line);padding-top:14px}
+ #p-son,#p-modules{border-top:1px solid var(--line);padding-top:14px}
+ #droite>*{flex:none}
  nav{display:none}
 }
 @media(pointer:coarse){button,select,summary{min-height:44px}}
@@ -167,6 +181,17 @@ nav button[aria-selected=true]{color:var(--ink);font-weight:600;box-shadow:inset
     <div id="actions" class="g" hidden>
       <button id="reperer">Repérer</button>
       <button id="suivre">Reprendre les réglages de la forme</button>
+    </div>
+    <div id="blocDeplacer" class="bloc" hidden>
+      <p class="titre">Place dans la forme</p>
+      <div class="g" id="deplacer" role="group" aria-label="Place dans la forme"></div>
+    </div>
+    <div id="blocWled" class="bloc" hidden>
+      <p class="titre">Image jouée</p>
+      <div class="g" id="mode" role="group" aria-label="Image jouée"></div>
+      <p class="aide" id="modeAide"></p>
+      <label class="duo" id="blocFx"><span class="titre">Effet WLED</span><select id="fx"></select></label>
+      <label class="duo" id="blocPal"><span class="titre">Palette WLED</span><select id="pal"></select></label>
     </div>
     <div id="couleurs" class="bloc">
       <p class="titre">Couleurs</p>
@@ -210,11 +235,19 @@ nav button[aria-selected=true]{color:var(--ink);font-weight:600;box-shadow:inset
     <p id="sature" role="alert" hidden>Le micro sature. Éloigne-le des enceintes ou couvre-le : baisser la sensibilité n'y change rien.</p>
     <p class="aide" id="origineForme"></p>
   </section>
+  <section id="p-modules" class="defile" aria-label="Modules">
+    <h2>Vrais modules</h2>
+    <p class="aide" id="etatWled" role="status"></p>
+    <ul id="adresses"></ul>
+    <form id="ajout" class="g"><input id="adresse" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.50" aria-label="Adresse d'un module WLED"><button>Ajouter</button></form>
+    <button id="chercher" hidden>Chercher les autres modules</button>
+  </section>
 </div>
 <nav role="tablist" aria-label="Réglages">
   <button role="tab" id="o-presets" aria-controls="p-presets" aria-selected="true">Presets</button>
   <button role="tab" id="o-couleurs" aria-controls="p-couleurs" aria-selected="false" tabindex="-1">Couleurs</button>
   <button role="tab" id="o-son" aria-controls="p-son" aria-selected="false" tabindex="-1">Son</button>
+  <button role="tab" id="o-modules" aria-controls="p-modules" aria-selected="false" tabindex="-1">Modules</button>
 </nav>
 <script>
 {
@@ -308,6 +341,7 @@ class FauxMaitre {
     this.ecouteurs = []; this.numeros = new Map(); this.vus = new Map(); this.sondage = 0; this.dernierSondage = 0; this.dernierPlan = '';
     this.reglages = { marche: true, preset: 'Barres', luminosite: 25, vitesse: 1, origine: true, c1: '#ff3d2e', c2: '#2e6bff', auto: true, sensibilite: 30, seuil: -60,
       image: 0, garde: 'Toutes', temps: 4, fondu: 30, effet: 'Pulsation', force: 60, reagit: 'Décibels', fluide: true, douceur: 60,
+      mode: 'image', fx: 0, pal: 0,           // vrais modules WLED : notre image envoyée en direct, ou un effet joué par la puce
       modules: {} };                          // adresse -> seulement ce qui diffère de la forme : { preset, luminosite, vitesse, origine, c1, c2, marche }
     // Dans l'ESP32, ce sera Preferences : une petite mémoire qui survit aux coupures.
     try { Object.assign(this.reglages, JSON.parse(localStorage.getItem('pillarled') || '{}')); } catch (e) {}
@@ -321,7 +355,7 @@ class FauxMaitre {
     this.relier(); addEventListener('pagehide', () => this.garder());   // page fermée juste après un réglage : on l'écrit quand même
     setInterval(() => this.presence(), 200);
     let avant = performance.now();
-    setInterval(() => { const n = performance.now(); this.son(n / 1000, Math.min(0.2, (n - avant) / 1000)); avant = n; }, 40);
+    this.battre = () => { const n = performance.now(); if (n - avant < 30) return; this.son(n / 1000, Math.min(0.2, (n - avant) / 1000)); avant = n; }; setInterval(this.battre, 40);
   }
   garder() { try { localStorage.setItem('pillarled', JSON.stringify(this.reglages)); } catch (e) {} }
   envoyer(m) {
@@ -342,7 +376,7 @@ class FauxMaitre {
     if (!window.BroadcastChannel) return;
     this.lien = new BroadcastChannel('pillarled');
     this.lien.onmessage = ({ data: m }) => {
-      if (m?.type === 'forme') { monde.relie = true; monde.poser(m.modules); origines(); }
+      if (m?.type === 'forme' && !wled.actif()) { monde.relie = true; monde.poser(m.modules); origines(); }
       if (m?.type === 'son') { monde.son = m; monde.sonVu = performance.now(); }
       if (m?.type === 'bonjour') this.lien.postMessage({ type: 'preset', nom: this.reglages.preset });
       if (m?.type === 'preset' && Object.hasOwn(PRESETS, m.nom)) this.envoyer({ type: 'reglage', valeurs: { preset: m.nom }, distant: true });
@@ -351,6 +385,7 @@ class FauxMaitre {
   }
   /* --- Qui est là ? Chaque module dit bonjour chaque seconde ; 3 s de silence = parti. --- */
   presence() {
+    if (wled.actif()) return;                 // les vrais modules n'ont pas besoin d'être cherchés : voir wled.placer()
     const t = performance.now(); let change = false;
     for (const { adresse: a, allumage, genre } of monde.presents()) { if (this.vus.get(a)?.allumage !== allumage) change = true; this.vus.set(a, { t, allumage, genre }); }
     for (const [a, vu] of this.vus) if (t - vu.t > 3000) { this.vus.delete(a); this.numeros.delete(a); change = true; }
@@ -410,7 +445,145 @@ class FauxMaitre {
     this.dire({ type: 'niveaux', bandes: Array.from(this.niveaux), temps, moyenne: s.moyenne, crete: s.crete, silence, sensibilite: -this.ref });
   }
 }
-const maitre = new FauxMaitre();              // plus tard : new VraiMaitre('ws://192.168.4.1/ws')
+const maitre = new FauxMaitre();
+
+/* ========== 2 bis. VRAIS MODULES, SOUS WLED ==========
+   Chaque module est une puce avec WLED 16 ou plus. La page lui parle par ws://ADRESSE/ws :
+   - texte : du JSON, comme { on, bri, seg: { fx, sx, pal, col } } ;
+   - binaire : notre image, au format DDP. Sans image depuis 2,5 s, WLED reprend son effet tout seul.
+   Dès qu'une adresse est enregistrée, ces modules remplacent les faux. */
+const wled = {
+  modules: [], effets: [], palettes: [], envoi: 0,
+  actif() { return this.modules.length > 0; },
+  trouver(adresse) { return this.modules.find(m => m.mac === adresse); },
+  garder() { try { localStorage.setItem('pillarled-wled', JSON.stringify(this.modules.map(({ ip, mac, nom, x, y }) => ({ ip, mac, nom, x, y })))); } catch (e) {} },
+  demarrer() {
+    try { for (const m of JSON.parse(localStorage.getItem('pillarled-wled')) || []) { this.modules.push(m); this.ouvrir(m); } } catch (e) {}
+    this.placer(); this.montrer();
+    setInterval(() => { for (const m of this.modules) {
+      if (m.ws?.readyState === 1) { if (performance.now() - m.vu > 9000) this.tomber(m); else m.ws.send('p'); }   // « p » : es-tu là ? WLED répond « pong »
+      else if (!m.ws) this.ouvrir(m);
+    } }, 3000);
+  },
+  async lire(ip, chemin) {
+    const r = await fetch('http://' + ip + chemin, { signal: AbortSignal.timeout(5000) }); if (!r.ok) throw new Error(r.status); return r.json();
+  },
+  async ajouter(texte) {
+    const ip = texte.trim().replace(/^\w+:\/\//, '').replace(/[/?#].*$/, '');
+    if (!/^[\w.-]+(:\d+)?$/.test(ip)) return 'Cette adresse n\'est pas valable. Exemple : 192.168.1.50';
+    let info; try { info = await this.lire(ip, '/json/info'); } catch (e) { return 'Aucune réponse de ' + ip + '. Vérifie l\'adresse, et que cet appareil est sur le même Wi-Fi que le module.'; }
+    if (info.brand !== 'WLED' || !info.mac) return ip + ' répond, mais ce n\'est pas WLED.';
+    const connu = this.trouver(info.mac);
+    if (connu) { if (connu.ip === ip) return info.name + ' est déjà dans la liste.'; this.tomber(connu); connu.ip = ip; this.ouvrir(connu); }   // le Wi-Fi a changé son adresse
+    else {
+      const m = { ip, mac: info.mac, nom: info.name || 'WLED', x: 0, y: 0 };
+      if (this.modules.length) { m.x = this.modules[0].x; m.y = Math.max(...this.modules.filter(q => q.x === m.x).map(q => q.y)) + 1; }   // par défaut : une colonne
+      this.modules.push(m); this.ouvrir(m); this.placer();
+    }
+    this.garder(); this.montrer(); return '';
+  },
+  async chercher() {                          // chaque WLED connaît ceux de son réseau
+    const vus = new Set(); let n = 0;
+    for (const m of this.modules) if (m.ok) try { for (const q of (await this.lire(m.ip, '/json/nodes')).nodes || []) vus.add(q.ip); } catch (e) {}
+    for (const ip of [...vus].sort()) if (!this.modules.some(m => m.ip === ip) && !await this.ajouter(ip)) n++;
+    return n ? n + (n > 1 ? ' modules ajoutés' : ' module ajouté') : 'Aucun autre module trouvé';
+  },
+  retirer(m) { this.modules.splice(this.modules.indexOf(m), 1); this.tomber(m); this.garder(); if (this.actif()) this.placer(); else { maitre.vus.clear(); maitre.numeros.clear(); maitre.dernierPlan = ''; origines(); } this.montrer(); },
+  bouger(m, dx, dy) {                         // WLED ne sait pas quel module touche quel autre : c'est toi qui le dis
+    const x = m.x + dx, y = m.y + dy, autre = this.modules.find(q => q.x === x && q.y === y);
+    if (autre) { autre.x = m.x; autre.y = m.y; } m.x = x; m.y = y; this.garder(); this.placer();
+  },
+  placer() {
+    if (!this.actif()) return; clearTimeout(maitre.pause); maitre.sondage++;
+    const x0 = Math.min(...this.modules.map(m => m.x)), y0 = Math.min(...this.modules.map(m => m.y));
+    const modules = this.modules.map((m, i) => ({ numero: i + 1, adresse: m.mac, genre: 'led', groupe: 0, x: m.x - x0, y: m.y - y0 }));
+    maitre.dire({ type: 'plan', l: Math.max(...modules.map(m => m.x)) + 1, h: Math.max(...modules.map(m => m.y)) + 1, groupes: 1, modules });
+    this.montrer();
+  },
+  ouvrir(m) {
+    let ws; try { ws = m.ws = new WebSocket('ws://' + m.ip + '/ws'); } catch (e) { m.refus = true; return; }
+    ws.binaryType = 'arraybuffer'; m.vu = performance.now();
+    const limite = setTimeout(() => { if (ws.readyState === 0) this.tomber(m); }, 6000);
+    ws.onclose = ws.onerror = () => { clearTimeout(limite); if (m.ws === ws) this.tomber(m); };
+    ws.onmessage = ({ data }) => {
+      if (m.ws !== ws) return; m.vu = performance.now();
+      if (typeof data !== 'string') { const o = new Uint8Array(data); if (o[0] === 76 && o[1] === 2) m.vue = { l: o[2], h: o[3], px: o.subarray(4) }; return; }   // les vraies couleurs des LED
+      let j; try { j = JSON.parse(data); } catch (e) { return; }
+      if (j.error && !m.repris) { m.repris = true; setTimeout(() => { m.repris = false; this.commander(m, true); }, 700); }   // puce occupée : on réessaie
+      if (!j.info) return;
+      const g = j.info.leds?.matrix, neuf = !m.ok; m.leds = j.info.leds?.count || 0; m.l = g?.w || 0; m.h = g?.h || 0; m.nom = j.info.name || m.nom; m.ok = true;
+      if (neuf) { this.commander(m, true); this.catalogue(m); this.garder(); this.montrer(); }
+    };
+  },
+  tomber(m) { const ws = m.ws, etait = m.ok; m.ws = null; m.ok = false; m.vue = null; m.dernier = ''; if (ws) { ws.onclose = ws.onerror = ws.onmessage = null; try { ws.close(); } catch (e) {} } if (etait) this.montrer(); },
+  dense: m => m.leds > 1024,                  // un panneau HUB75 : 4 096 pixels, 20 W à fond
+  /* --- Réglages. Un curseur qu'on glisse en envoie beaucoup : on n'envoie que le dernier, 8 fois par seconde au plus. --- */
+  commander(m, tout) { if (tout) m.dernier = ''; m.attente ??= setTimeout(() => { m.attente = null; this.appliquer(m); }, 120); },
+  appliquer(m) {
+    if (!m.ok || m.ws?.readyState !== 1) return; const e = effectif(m.mac), effet = e.mode === 'effet';
+    // Un panneau dense ne dépasse jamais la moitié de sa lumière, soit environ 10 W : assez pour quatre modules par alimentation.
+    const j = { on: e.marche, bri: Math.max(1, Math.round(e.luminosite * 2.55 * (this.dense(m) ? 0.5 : 1))), udpn: { nn: true } };
+    if (effet || !e.marche) j.live = false;   // WLED quitte notre image et reprend son effet
+    if (effet) {
+      j.seg = { fx: e.fx, sx: Math.round(e.vitesse <= 1 ? 1 + (e.vitesse - 0.2) / 0.8 * 127 : 128 + (e.vitesse - 1) / 2 * 127), pal: e.origine ? e.pal : 3 };   // palette 3 : « Colors 1&2 »
+      if (e.fx !== m.fx) j.seg.fxdef = true;
+      if (!e.origine) j.seg.col = [e.c1, e.c2].map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
+    }
+    const t = JSON.stringify(j); if (t === m.dernier) return; m.dernier = t; m.fx = effet ? e.fx : null;
+    m.ws.send(t); m.ws.send(JSON.stringify({ lv: effet && e.marche })); if (!effet) m.vue = null;
+  },
+  /* --- Notre image, en direct --- */
+  diffuser(t) {
+    if (!this.actif() || t - this.envoi < 30) return; this.envoi = t;
+    for (const m of plan.modules) {
+      const w = this.trouver(m.adresse), e = effectif(m.adresse);
+      if (!w?.ok || !w.l || !e.marche || e.mode === 'effet' || w.ws.bufferedAmount > 0) continue;   // Wi-Fi en retard : on saute une image, sans faire la queue
+      if (this.dense(w) && (w.tour = !w.tour)) continue;   // 9 paquets par image : une fois sur deux
+      const [src, x0, y0] = morceau(m), n = w.l * w.h, o = new Uint8Array(n * 3), k = this.dense(w) ? 1 : frein;
+      const lire = (x, y, q) => src.px[((y0 + borne(y, 0, COTE - 1)) * src.W + x0 + borne(x, 0, COTE - 1)) * 3 + q];
+      const marque = repere?.numero === m.numero && t < repere.fin ? 0.5 - 0.5 * Math.cos((t - repere.debut) / 1000 * Math.PI * 2 * 0.8) : 0;
+      for (let y = 0; y < w.h; y++) for (let x = 0; x < w.l; x++) {   // WLED commence en haut à gauche ; notre y = 0 est en bas
+        const u = (x + 0.5) * COTE / w.l - 0.5, v = COTE - 1 - ((y + 0.5) * COTE / w.h - 0.5), a = Math.floor(u), b = Math.floor(v), fu = u - a, fv = v - b;
+        for (let q = 0; q < 3; q++) {
+          const c = fu || fv ? (lire(a, b, q) * (1 - fu) + lire(a + 1, b, q) * fu) * (1 - fv) + (lire(a, b + 1, q) * (1 - fu) + lire(a + 1, b + 1, q) * fu) * fv : lire(a, b, q);
+          o[(y * w.l + x) * 3 + q] = 255 * Math.pow(borne(c + (1 - c) * marque * 0.8, 0, 1), 2.2) * k;   // les LED sont linéaires, l'œil non
+        }
+      }
+      for (let i = 0; i < o.length; i += 1416) {   // 472 pixels par paquet : WLED refuse au-delà de 1 428 octets
+        const bout = o.subarray(i, i + 1416), f = new Uint8Array(11 + bout.length), d = new DataView(f.buffer);
+        f.set([2, i + 1416 >= o.length ? 0x41 : 0x40, 0, 0x0B, 1]); d.setUint32(5, i); d.setUint16(9, bout.length); f.set(bout, 11); w.ws.send(f);
+      }
+    }
+  },
+  /* --- Listes d'effets et de palettes, lues une fois dans le premier module --- */
+  async catalogue(m) {
+    if (this.effets.length || this.lecture) return; this.lecture = true;
+    try {
+      const noms = await this.lire(m.ip, '/json/eff'), infos = await this.lire(m.ip, '/json/fxdata'); this.palettes = await this.lire(m.ip, '/json/pal');
+      // Les effets qui flashent sont retirés : dangereux pour les personnes épileptiques.
+      this.effets = noms.map((nom, id) => { const f = (infos[id] || '').split(';')[3] || ''; return { id, nom, son: /[vf]/.test(f), deux: f.includes('2') }; })
+        .filter(e => e.nom !== '-' && e.nom !== 'RSVD' && !/strobe|blink|lightning|flash/i.test(e.nom));
+      const groupe = (titre, liste) => { const g = document.createElement('optgroup'); g.label = titre; g.append(...liste.sort((a, b) => a.nom.localeCompare(b.nom)).map(e => new Option(e.nom, e.id))); return g; };
+      $('fx').replaceChildren(groupe('Réagissent au son', this.effets.filter(e => e.son)), groupe('Faits pour une surface', this.effets.filter(e => !e.son && e.deux)), groupe('Autres', this.effets.filter(e => !e.son && !e.deux)));
+      $('pal').replaceChildren(...this.palettes.map((n, i) => new Option(n, i)));
+      montrerReglages(reglages);
+    } catch (e) { this.effets = []; } this.lecture = false;
+  },
+  montrer() {
+    const n = this.modules.length, ok = this.modules.filter(m => m.ok).length;
+    $('etatWled').textContent = location.protocol === 'https:' ? 'Cette page est ouverte en https : le navigateur interdit alors de parler aux modules. Ouvre le fichier sur l\'ordinateur.'
+      : n ? `${ok} sur ${n} connecté${ok > 1 ? 's' : ''}. Garde cette page ouverte pour envoyer notre image.` : 'La forme affichée est une démonstration. Écris l\'adresse d\'un module sous WLED pour le commander.';
+    $('chercher').hidden = !ok;
+    $('adresses').replaceChildren(...this.modules.map((m, i) => {
+      const li = document.createElement('li'), point = document.createElement('i'), nom = document.createElement('span'), detail = document.createElement('small'), b = document.createElement('button');
+      li.className = m.ok ? 'ok' : ''; nom.textContent = `${i + 1}. ${m.nom}`; b.textContent = 'Retirer'; b.setAttribute('aria-label', 'Retirer ' + m.nom); b.onclick = () => this.retirer(m);
+      detail.textContent = `${m.ip}, ` + (!m.ok ? 'injoignable' : m.l ? `${m.l} × ${m.h} pixels` : 'règle « 2D Configuration » dans WLED pour recevoir notre image');
+      nom.append(detail); li.append(point, nom, b); return li;
+    }));
+    for (const z of $('zones').children) z.classList.toggle('absent', this.trouver(z.dataset.a)?.ok === false);
+    $('blocWled').hidden = !n; $('blocDeplacer').hidden = !n || !choisi;
+  }
+};
 
 /* ========== 3. PRESETS : 16 bandes -> couleur de chaque pixel ==========
    Repris du visualiseur. Deux différences, pour que chaque module calcule la même image que ses voisins :
@@ -735,7 +908,10 @@ function calculer() {
     if (m.genre !== 'led') continue;
     const e = secours ? DOUCE : effectif(m.adresse), [c, x0, y0] = morceau(m); let s = 0;
     if (e.marche) for (let y = y0; y < y0 + COTE; y++) for (let i = (y * c.W + x0) * 3, f = i + COTE * 3; i < f; i++) s += Math.pow(c.px[i], 2.2);
-    const a = s * 0.02 * e.luminosite / 100; courants.set(m.numero, a); pire = Math.max(pire, a);
+    const w = wled.trouver(m.adresse), joue = w && e.mode === 'effet';
+    if (joue) { s = 0; const p = w.vue?.px; if (p && e.marche) { for (let i = 0; i < p.length; i++) s += p[i] / 255; s *= 768 / p.length; } }   // effet WLED : on compte les couleurs lues dans le module
+    if (w?.ok && wled.dense(w)) { courants.set(m.numero, s / 768 * 4 * 0.5 * e.luminosite / 100); continue; }   // HUB75 : 4 A à fond, bridé à la moitié
+    const a = s * 0.02 * e.luminosite / 100; courants.set(m.numero, a); if (!joue) pire = Math.max(pire, a);   // un effet WLED se bride dans WLED, pas ici
   }
   // Même frein pour tous : un module freiné seul serait plus sombre que ses voisins.
   const max = pire > 0 ? Math.min(1, (LIMITE_A - 0.256) / pire) : 1; frein = max < frein ? max : frein + (max - frein) * 0.02;
@@ -766,10 +942,11 @@ function dessiner(t) {
     if (m.genre !== 'led') continue;
     const e = secours ? DOUCE : effectif(m.adresse), [src, x0, y0] = morceau(m);
     const lum = e.marche ? Math.pow(e.luminosite / 100 * frein, 0.22) : 0;   // l'œil s'adapte : à 25 %, une LED reste vive
+    const w = wled.trouver(m.adresse), direct = e.mode === 'effet' && w ? w.vue || { l: 1, h: 1, px: [0, 0, 0] } : null;   // effet WLED : on montre les couleurs lues dans le module
     const lueurRepere = repere && repere.numero === m.numero && t < repere.fin ? 0.5 - 0.5 * Math.cos((t - repere.debut) / 1000 * Math.PI * 2 * 0.8) : 0;
     for (let v = 0; v < COTE; v++) for (let u = 0; u < COTE; u++) {
       const x = m.x * COTE + u, y = m.y * COTE + v, i = ((y0 + v) * src.W + x0 + u) * 3, j = ((A - 1 - y) * L + x) * 4;
-      for (let q = 0; q < 3; q++) { const w = src.px[i + q] * 255 * lum, z = w + (255 - w) * lueurRepere * 0.8; im.data[j + q] = Math.max(24, z); if (envoi) envoi[(y * L + x) * 3 + q] = Math.min(255, z); }
+      for (let q = 0; q < 3; q++) { const c = direct ? Math.pow((direct.px[(Math.floor((COTE - 0.5 - v) / COTE * direct.h) * direct.l + Math.floor((u + 0.5) / COTE * direct.l)) * 3 + q] || 0) / 255, 0.45) : src.px[i + q], n = c * 255 * lum, z = n + (255 - n) * lueurRepere * 0.8; im.data[j + q] = Math.max(24, z); if (envoi) envoi[(y * L + x) * 3 + q] = Math.min(255, z); }
       im.data[j + 3] = 255;
     }
   }
@@ -808,7 +985,7 @@ function bouton(parent, texte, f) { const b = document.createElement('button'); 
 
 const PALETTES = { Origine: null, Braise: ['#ff2a00', '#ffb020'], Glacier: ['#0a3cff', '#9af7ff'], Rose: ['#8a00ff', '#ff5a9e'], Jungle: ['#00b37a', '#d4ff3c'] };
 NOMS.forEach((nom, i) => {
-  const b = bouton('p-presets', '', () => regler({ preset: nom })), t = document.createElement('canvas'), s = document.createElement('span'), k = document.createElement('kbd');
+  const b = bouton('p-presets', '', () => regler({ preset: nom, mode: 'image' })), t = document.createElement('canvas'), s = document.createElement('span'), k = document.createElement('kbd');
   b.dataset.v = s.textContent = nom; t.width = t.height = COTE; t.setAttribute('aria-hidden', true); b.append(t, s); if (i < 10) { k.textContent = (i + 1) % 10; b.append(k); }
   if (nom === 'Vidéo') { const g = t.getContext('2d'); g.fillStyle = '#a6a6a6'; g.beginPath(); g.moveTo(5, 3); g.lineTo(13, 8); g.lineTo(5, 13); g.fill(); }
   vignettes.push({ nom, toile: t, c: contexte(COTE, COTE) });
@@ -825,10 +1002,21 @@ for (const id of ['c1', 'c2']) $(id).oninput = () => regler({ origine: false, c1
 $('auto').onclick = () => changer(reglages.auto ? { auto: false, sensibilite: +$('sens').value } : { auto: true });
 $('fluide').onclick = () => changer({ fluide: !reglages.fluide });
 $('marche').onclick = () => { const on = effectif(choisi).marche; regler({ marche: on ? false : choisi ? null : true }); };   // rallumé, un module suit de nouveau la forme
+for (const [t, v] of [['Notre image', 'image'], ['Effet WLED', 'effet']]) bouton('mode', t, () => regler(v === 'effet' && !effectif(choisi).fx && wled.effets.length ? { mode: v, fx: (wled.effets.find(e => e.nom === 'GEQ') || wled.effets[0]).id, pal: 11 } : { mode: v })).dataset.v = v;
+for (const [t, nom, dx, dy] of [['←', 'À gauche', -1, 0], ['↑', 'Plus haut', 0, 1], ['↓', 'Plus bas', 0, -1], ['→', 'À droite', 1, 0]]) { const b = bouton('deplacer', t, () => { const m = wled.trouver(choisi); if (m) wled.bouger(m, dx, dy); }); b.title = nom; b.setAttribute('aria-label', nom); }
+$('fx').onchange = e => regler({ fx: +e.target.value }); $('pal').onchange = e => regler({ pal: +e.target.value, origine: true });
+$('ajout').onsubmit = async e => {
+  e.preventDefault(); const b = $('ajout').querySelector('button'); if (b.disabled || !$('adresse').value.trim()) return; b.disabled = true; $('etatWled').textContent = 'Connexion…';
+  const erreur = await wled.ajouter($('adresse').value); b.disabled = false; if (erreur) $('etatWled').textContent = erreur; else $('adresse').value = '';
+};
+$('chercher').onclick = async () => { $('chercher').disabled = true; $('etatWled').textContent = 'Recherche…'; const t = await wled.chercher(); $('chercher').disabled = false; $('etatWled').textContent = t; };
 $('tout').onclick = () => selectionner(null);
 $('suivre').onclick = () => maitre.envoyer({ type: 'reglage', valeurs: null, module: choisi });
 $('reperer').onclick = () => maitre.envoyer({ type: 'reperer', numero: leModule()?.numero });
-const suivant = d => regler({ preset: NOMS[(NOMS.indexOf(effectif(choisi).preset) + d + NOMS.length) % NOMS.length] });
+const suivant = d => {
+  const e = effectif(choisi), l = wled.effets; if (!wled.actif() || e.mode !== 'effet' || !l.length) return regler({ preset: NOMS[(NOMS.indexOf(e.preset) + d + NOMS.length) % NOMS.length] });
+  const o = $('fx').options; regler({ fx: +o[($('fx').selectedIndex + d + o.length) % o.length].value });
+};
 $('avant').onclick = () => suivant(-1); $('apres').onclick = () => suivant(1);
 function selectionner(adresse) { choisi = adresse; document.body.classList.toggle('module', !!choisi); montrerReglages(reglages); }
 $('scene').onclick = e => { if (['scene', 'cadre', 'forme', 'vue', 'zones'].includes(e.target.id)) selectionner(null); };
@@ -836,7 +1024,7 @@ document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const n = /^(?:Digit|Numpad)(\d)$/.exec(e.code), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];   // la place de la touche : marche aussi en AZERTY, sans Maj
   if (e.key === 'Escape') { selectionner(null); document.activeElement?.blur(); }
-  else if (n && !e.target.matches('select')) regler({ preset: NOMS[(+n[1] + 9) % 10] });
+  else if (n && !e.target.matches('select,input[type=text]')) regler({ preset: NOMS[(+n[1] + 9) % 10], mode: 'image' });
   else if (d && !e.target.matches('input,select,[role=tab]')) { e.preventDefault(); suivant(d); }
 });
 for (const o of document.querySelectorAll('nav button')) o.onclick = () => {
@@ -858,11 +1046,17 @@ for (const [id, k] of [['cadreX', 'x'], ['cadreY', 'y'], ['cadreZ', 'z']]) {
 for (const n of ['dragover', 'drop']) document.addEventListener(n, e => { e.preventDefault(); if (n === 'drop' && e.dataTransfer.files.length) ajouter(e.dataTransfer.files); });
 
 function montrerReglages(r) {
-  reglages = r; const e = effectif(choisi), propre = choisi && r.modules[choisi], m = leModule(), image = IMAGES.includes(e.preset);
+  reglages = r; const e = effectif(choisi), propre = choisi && r.modules[choisi], m = leModule(); let image = IMAGES.includes(e.preset);
   $('cible').textContent = m ? 'Module ' + m.numero : 'Toute la forme'; $('tout').hidden = $('actions').hidden = !m; $('suivre').hidden = !propre; dire();
   appuye($('marche'), e.marche); $('marche').textContent = e.marche ? 'Allumé' : 'Éteint'; $('marche').disabled = !liaison || (!!m && !r.marche);
-  for (const b of $('p-presets').children) appuye(b, b.dataset.v === e.preset);
+  for (const b of $('p-presets').children) appuye(b, b.dataset.v === e.preset && !(wled.actif() && e.mode === 'effet'));
   $('preset').textContent = e.preset; remplir('lum', e.luminosite); $('lumVal').textContent = e.luminosite + ' %'; remplir('vit', e.vitesse); $('vitVal').textContent = nombre(e.vitesse, 1) + ' ×';
+  const effet = wled.actif() && e.mode === 'effet'; if (effet) image = false;
+  if (effet) $('preset').textContent = wled.effets.find(q => q.id === e.fx)?.nom || 'Effet WLED';
+  $('blocWled').hidden = !wled.actif(); $('blocDeplacer').hidden = !wled.actif() || !choisi; $('blocFx').hidden = $('blocPal').hidden = !effet;
+  for (const b of $('mode').children) appuye(b, b.dataset.v === e.mode); $('fx').value = e.fx; $('pal').value = e.origine ? e.pal : 3;
+  $('modeAide').textContent = effet ? 'Joué par chaque module, même page fermée. Chacun joue de son côté.' : 'Une seule image sur toute la forme, tant que cette page reste ouverte.';
+  for (const w of wled.modules) wled.commander(w);
   $('couleurs').hidden = image; $('image').hidden = !image; $('o-couleurs').textContent = image ? 'Image' : 'Couleurs';
   for (const b of $('palettes').children) { const p = PALETTES[b.dataset.v]; appuye(b, p ? !e.origine && p[0] === e.c1 && p[1] === e.c2 : e.origine); }
   $('c1').value = e.c1; $('c2').value = e.c2;
@@ -934,7 +1128,7 @@ maitre.recevoir(m => {
   if (m.type === 'detection') { detecte = true; dire(); }
   if (m.type === 'plan') { detecte = false; montrerPlan(m); }
   if (m.type === 'reperer') { const t = performance.now(); repere = { numero: m.numero, debut: t, fin: t + 5000 }; }
-  if (m.type === 'liaison') { liaison = m.ok; clearTimeout(secoursDans); if (m.ok) secours = false; else secoursDans = setTimeout(() => { secours = true; }, 1000); for (const id of ['centre', 'p-presets', 'p-couleurs', 'p-son']) $(id).inert = !m.ok; montrerReglages(reglages); }
+  if (m.type === 'liaison') { liaison = m.ok; clearTimeout(secoursDans); if (m.ok) secours = false; else secoursDans = setTimeout(() => { secours = true; }, 1000); for (const id of ['centre', 'p-presets', 'p-couleurs', 'p-son', 'p-modules']) $(id).inert = !m.ok; montrerReglages(reglages); }
 });
 let secoursDans;
 
@@ -943,7 +1137,8 @@ function origines() {
   const lienVisu = () => { const a = document.createElement('a'); a.href = '../visualiseur/colonne-audio.html'; a.target = 'pillarled-3d'; a.textContent = 'visualiseur 3D'; return a; };
   const montrer = (id, etat, ...texte) => { if ($(id).dataset.etat !== etat) { $(id).dataset.etat = etat; $(id).replaceChildren(...texte); } };
   const ecart = plan.groupes > 1 ? ` ${plan.groupes} groupes ne se touchent pas : leur écart réel est inconnu.` : '';
-  if (monde.relie) montrer('origineForme', 'lu' + ecart, 'Forme lue dans le ', lienVisu(), '.' + ecart);
+  if (wled.actif()) montrer('origineForme', 'wled', 'Forme des vrais modules : leur place se règle en touchant un module.');
+  else if (monde.relie) montrer('origineForme', 'lu' + ecart, 'Forme lue dans le ', lienVisu(), '.' + ecart);
   else montrer('origineForme', 'seul' + ecart, 'Pour composer la forme, ouvre le ', lienVisu(), ' dans une autre fenêtre du même navigateur.' + ecart);
   if (monde.erreur) montrer('origineSon', monde.erreur, monde.erreur);
   else if (monde.micro) montrer('origineSon', 'micro', 'Le micro écoute. Lance ta musique sur les enceintes.');
@@ -965,13 +1160,21 @@ $('entree').onchange = async e => { await monde.ouvrirMicro(e.target.value); mon
   for (const p of gardees.length ? gardees : exemples()) try { medias.photos.push(await photo(p.url, p.nom, p.cadre, p.exemple)); } catch (e) {}
   montrerImages();
 })();
-maitre.demarrer(); origines(); mesurer();
+maitre.demarrer(); wled.demarrer(); origines(); mesurer();
 new ResizeObserver(mesurer).observe($('scene'));
 let retard = 0, dernier = performance.now(), dernierCourant = 0;
-(function boucle(t) {
-  retard = Math.min(0.1, retard + Math.max(0, t - dernier) / 1000); dernier = t;
+function avancerImage(t) {
+  retard = Math.min(0.1, retard + Math.max(0, t - dernier) / 1000); dernier = Math.max(dernier, t);
   if (forme.W) while (retard >= 0.02) { calculer(); retard -= 0.02; }
-  dessiner(t); animerVignettes();
+  wled.diffuser(t);
+}
+// Fenêtre cachée : le navigateur ne dessine plus et ralentit ses minuteries, sauf celles d'un Worker. Les modules continuent donc de recevoir l'image.
+try {
+  const horloge = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 40)'], { type: 'text/javascript' })));
+  horloge.onmessage = () => { const t = performance.now(); if (wled.actif() && t - dernier > 35) { maitre.battre(); avancerImage(t); } };
+} catch (e) {}
+(function boucle(t) {
+  avancerImage(t); dessiner(t); animerVignettes();
   if (t - dernierCourant > 500) { dernierCourant = t; $('ligne').firstElementChild.firstElementChild.textContent = frein > 0.97 ? 'Lumière' : 'Frein 1,6 A'; dire(); }
   requestAnimationFrame(boucle);
 })(dernier);

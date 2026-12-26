@@ -1,0 +1,15 @@
+partdown 2
+part "Carte à plots" {
+  // Cinq plots plats au même pas : la broche garde sa voie quand le module descend sur le mur.
+  // rough: circuit à faire dessiner, plots dorés ; pour un essai, un morceau de plaque à trous étamée.
+  material "FR4" (density: 0.0018 g/mm3)
+  color "#2f6b4a"
+  bought
+  designation "Circuit 13 x 7,6 x 1,6 mm, 5 plots dorés de 1,8 x 5 mm au pas de 2,54 mm"
+  sketch plaque_plan on xy(-0.05) { p = rect(13, 7.6) }
+  plaque = extrude(plaque_plan, 1.55, down: true)
+  sketch plots_plan on xy(-0.1) { p = repeat(rect(1.8, 5), at: row(from: [-5.08, 0], to: [5.08, 0], count: 5)) }
+  plots = extrude(plots_plan, 0.1)
+  color plots "#d9a441"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

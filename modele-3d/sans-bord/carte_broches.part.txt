@@ -1,0 +1,23 @@
+partdown 2
+part "Carte à broches" {
+  // Barrette à ressort Mill-Max 825-22-005-10-001101, cotes de sa fiche, soudée sur une plaque à trous de 2,54 mm.
+  material "FR4" (density: 0.0018 g/mm3)
+  color "#2f6b4a"
+  bought
+  designation "Barrette à ressort 5 broches, pas 2,54 mm, sur plaque époxy 13 x 7,6 x 1,6 mm"
+  param appui: length = 1 in 0..2.2 "Enfoncement des broches"
+  sketch plaque_plan on xy { p = rect(13, 7.6) }
+  plaque = extrude(plaque_plan, 1.6, down: true)
+  sketch corps_plan on xy(1.1) { c = rect(12.7, 2.54) }
+  corps = extrude(corps_plan, 2.81)
+  sketch cols_plan on xy(-0.1) { c = repeat(circle(d: 1.5), at: row(from: [-5.08, 0], to: [5.08, 0], count: 5)) }
+  cols = extrude(cols_plan, 4.8)
+  sketch broches_plan on xy(3) { b = repeat(circle(d: 1.07), at: row(from: [-5.08, 0], to: [5.08, 0], count: 5)) }
+  broches = extrude(broches_plan, 4.67 - appui)
+  sketch queues_plan on xy(-1.5) { q = repeat(circle(d: 0.64), at: row(from: [-5.08, 0], to: [5.08, 0], count: 5)) }
+  queues = extrude(queues_plan, 1.42, down: true)
+  color corps "#2b2b2e"
+  color cols "#d9a441"
+  color broches "#d9a441"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

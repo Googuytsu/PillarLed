@@ -1,0 +1,13 @@
+partdown 2
+part "Trappe du pied" {
+  // Ferme la chambre 24 V. Quatre vis M3 x 10 à tête fraisée.
+  material "PETG"
+  color "#cfc3ab"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  sketch plan on xy { p = rect(142, 24.4) }
+  plaque = extrude(plan, 2.2, down: true)
+  vis = hole(plaque.top, at: [[-66.5, -7], [66.5, -7], [-66.5, 7], [66.5, 7]], d: 3.4, countersink_d: 6.4)
+  frame print_bed = place(plaque.bottom, at: [0, 0])
+  frame base = place(origin: [0, 0, -0.1], z: [0, 0, 1], x: [1, 0, 0])
+}

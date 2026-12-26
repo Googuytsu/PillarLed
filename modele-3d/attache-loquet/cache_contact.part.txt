@@ -1,0 +1,24 @@
+partdown 2
+part "Cache de contact" {
+  // Couvre les contacts sous 24 V sur chaque côté sans voisin. Le même va sur les quatre côtés.
+  material "PETG"
+  color "#efeae0"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  param serrage: length = 0.2 in 0.1..0.5 "Bosse des pattes"
+  sketch plaque_plan on xy { p = rect(42, 13.6, corner: 1.5) }
+  plaque = extrude(plaque_plan, 3)
+  // Creux : les broches libres dépassent de 1,6 mm, elles ne touchent rien.
+  sketch creux_plan on xy(2) { c = rect(14, 12.2) }
+  creux = cut(creux_plan, depth: 2.5)
+  // Deux lames souples, avec une bosse qui passe derrière la paroi du cadre.
+  let lame = formula(s, is: polygon([[s * 14.3, 0.5], [s * 14.3, -4.6], [s * 15.5, -4.6], [s * 15.5, -6.6], [s * 16.9, -6.6], [s * (18 + serrage), -3.6], [s * (18 + serrage), -3.4], [s * 17.6, -2.6], [s * 17.6, 0.5]]))
+  sketch lames_plan on xz(-1.8) { g = lame(-1)
+    d = lame(1) }
+  lames = extrude(lames_plan, 3.6)
+  // Fente qui laisse chaque lame plier.
+  sketch fentes_plan on xz(3) { f = rect(1.3, 8.7, center: [-16.15, -2.85]) + rect(1.3, 8.7, center: [16.15, -2.85]) }
+  fentes = cut(fentes_plan, depth: 6)
+  frame print_bed = place(plaque.top, at: [0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,53 @@
+partdown 2
+part "Dos du module" {
+  material "PETG"
+  color "#efeae0"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  param jeu: length = 0.3 in 0.15..0.5 "Jeu autour du loquet"
+  sketch plan on xz(34.1) { carre = rect(194.4, 194.4) }
+  plaque = extrude(plan, 12)
+  // Logement ouvert au dos : le loquet s'y pose et y tourne.
+  sketch creux_plan on xz(46.1) { c = repeat(circle(r: 24 + jeu), at: [[0, 83.2], [83.2, 0]]) }
+  creux = cut(creux_plan, depth: 6)
+  sketch anneau_plan on xz(46.1) { a = repeat(circle(r: 24 + jeu) - circle(r: 19 - jeu), at: [[0, 83.2], [83.2, 0]]) }
+  anneau = cut(anneau_plan, depth: 10.2)
+  // Logement du moyeu, autour d'un axe imprimé.
+  sketch moyeu_plan on xz(46.1) { m = repeat(circle(r: 11.5 + jeu) - circle(r: 4.5), at: [[0, 83.2], [83.2, 0]]) }
+  moyeu = cut(moyeu_plan, depth: 10.2)
+  // Cran de rangement.
+  sketch crans_plan on xz(46.1) { n = repeat(circle(d: 2.6), at: [[0, 59], [59, 0]]) }
+  crans = cut(crans_plan, depth: 10.2)
+  // Avant-trous des vis d'axe.
+  sketch vis_plan on xz(46.1) { v = repeat(circle(d: 2.6), at: [[0, 83.2], [83.2, 0]]) }
+  avant_trous = cut(vis_plan, depth: 11.2)
+  // Fentes fermées au dos : la griffe du voisin passe SOUS une peau de 3 mm.
+  sketch fente_plan on xz(43.1) { f = repeat(circle(r: 24 + jeu), at: [[0, -111.2], [-111.2, 0]]) }
+  fente = cut(fente_plan, depth: 3)
+  // Rainure plus profonde : la griffe s'accroche aussi derrière l'îlot.
+  sketch rainure_plan on xz(43.1) { r = repeat(circle(r: 24 + jeu) - circle(r: 19 - jeu), at: [[0, -111.2], [-111.2, 0]]) }
+  rainure = cut(rainure_plan, depth: 7.2)
+  sketch crans_v_plan on xz(43.1) { n = repeat(circle(d: 2.6), at: [[0, -87], [-87, 0]]) }
+  crans_v = cut(crans_v_plan, depth: 7.2)
+  // Trous pour visser le dos au mur, tête noyée. Chacun met la vis qui va à son mur.
+  sketch trous_plan on xz(46.6) { t = repeat(circle(d: 4.5), at: [[85, 85], [-85, 85], [85, -85], [-85, -85]]) }
+  trous = cut(trous_plan, depth: 13)
+  sketch tetes_plan on xz(39.1) { t = repeat(circle(d: 9.6), at: [[85, 85], [-85, 85], [85, -85], [-85, -85]]) }
+  tetes = cut(tetes_plan, depth: 6)
+  // Quatre crochets rigides : la coque se pose dessus, sa barre derrière la tête.
+  sketch bas_d_plan on yz(30) { c = polygon([[-34.6, -73.1], [-24.6, -73.1], [-24.6, -64.9], [-25.6, -63.9], [-29.1, -63.9], [-29.1, -67.1], [-34.6, -67.1]]) }
+  bas_d = extrude(bas_d_plan, 20)
+  sketch bas_g_plan on yz(-50) { c = polygon([[-34.6, -73.1], [-24.6, -73.1], [-24.6, -64.9], [-25.6, -63.9], [-29.1, -63.9], [-29.1, -67.1], [-34.6, -67.1]]) }
+  bas_g = extrude(bas_g_plan, 20)
+  sketch haut_d_plan on yz(30) { c = polygon([[-34.6, 43.1], [-24.6, 43.1], [-24.6, 51.3], [-25.6, 52.3], [-29.1, 52.3], [-29.1, 49.1], [-34.6, 49.1]]) }
+  haut_d = extrude(haut_d_plan, 20)
+  sketch haut_g_plan on yz(-50) { c = polygon([[-34.6, 43.1], [-24.6, 43.1], [-24.6, 51.3], [-25.6, 52.3], [-29.1, 52.3], [-29.1, 49.1], [-34.6, 49.1]]) }
+  haut_g = extrude(haut_g_plan, 20)
+  // Dent du verrou : elle empêche le module de remonter.
+  sketch dent_plan on xz(27.3) { d = polygon([[38, 87.4], [47.5, 87.4], [47.5, 88.4], [45, 90.9], [38, 90.9]]) }
+  dent = extrude(dent_plan, 7.3)
+  frame print_bed = place(plaque.end, at: [0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame axe_a = place(origin: [0, -46.1, 83.2], z: [0, -1, 0], x: [0, 0, -1])
+  frame axe_b = place(origin: [83.2, -46.1, 0], z: [0, -1, 0], x: [-1, 0, 0])
+}

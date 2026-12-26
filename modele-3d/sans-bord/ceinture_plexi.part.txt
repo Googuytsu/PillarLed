@@ -1,0 +1,18 @@
+partdown 2
+part "Ceinture plexi" {
+  // Porte le plexi 6 mm devant les LED. Il couvre la tranche : rien ne se voit de face.
+  material "PETG"
+  color "#efeae0"
+  made by print(walls: 2, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  sketch tour_plan on xz(-6) { t = rect(194, 194) - rect(192.4, 192.4) }
+  tour = extrude(tour_plan, 25.9)
+  // Lèvre de collage, 1,4 mm en tout, devant la dernière rangée sans la couvrir.
+  sketch levre_plan on xz(-6) { l = rect(193, 193) - rect(191.2, 191.2) }
+  levre = extrude(levre_plan, 0.8)
+  // Huit petites bosses : elles se clipsent dans le cadre, derrière le panneau.
+  sketch bosses_plan on xz(16.9) { b = repeat(rect(0.8, 12), at: [[95.9, 60], [95.9, -60], [-95.9, 60], [-95.9, -60]]) + repeat(rect(12, 0.8), at: [[60, 95.9], [-60, 95.9], [60, -95.9], [-60, -95.9]]) }
+  bosses = extrude(bosses_plan, 1.2)
+  frame print_bed = place(tour.start, at: [0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

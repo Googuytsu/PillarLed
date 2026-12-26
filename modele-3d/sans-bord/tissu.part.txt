@@ -1,0 +1,13 @@
+partdown 2
+part "Tissu tendu" {
+  // Tissu blanc fin et un peu élastique, 0,25 mm. Il habille la face et les quatre côtés.
+  material "polyester" (density: 1380 kg/m3)
+  color "#f7f4ee"
+  bought
+  designation "Tissu blanc extensible, carré de 250 x 250 mm"
+  sketch face_plan on xz(-6.25) { p = rect(193.9, 193.9) }
+  face = extrude(face_plan, 0.25)
+  sketch cotes_plan on xz(-6) { p = rect(193.9, 193.9) - rect(193.4, 193.4) }
+  cotes = extrude(cotes_plan, 25.9)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

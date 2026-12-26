@@ -28,6 +28,31 @@ part "Pied modulaire" {
   // Deux fers plats 40 x 10 mm, coupés à 150 mm, collés par-dessous.
   sketch lest_plan on semelle.bottom { l = rect(150.6, 40.6, center: [0, 88]) + rect(150.6, 40.6, center: [0, -58]) }
   lest = cut(lest_plan, depth: 10.2)
+  // Chambre électrique, ouverte par-dessous : 24 V, fusible et fils. Plafond en toit, pour s'imprimer sans support.
+  sketch chambre_plan on yz(62) { c = polygon([[-24, 24], [-3, 24], [-3, 58], [-13.5, 68.5], [-24, 58]]) }
+  chambre = cut(chambre_plan, depth: 124)
+  // Paroi ramenée à 3 mm derrière la prise et le fusible, pour serrer leurs écrous.
+  let niche = formula(k, is: polygon([[-33, 39], [-23, 39], [-23, 66], [-33, 55 + k]]))
+  sketch niche_g_plan on yz(-38) { n = niche(1) }
+  niche_g = cut(niche_g_plan, depth: 24)
+  sketch niche_d_plan on yz(62) { n = niche(1) }
+  niche_d = cut(niche_d_plan, depth: 24)
+  sketch arriere_plan on xz(37) { t = circle(d: 11.4, center: [-50, 48]) + circle(d: 12.8, center: [50, 48]) }
+  arriere = cut(arriere_plan, depth: 6)
+  // Carte à plots au sommet : elle alimente le module posé dessus. Les fils passent dessous.
+  sketch plots_plan on xy(80.1) { c = rect(13.3, 7.9, center: [0, -17.1]) }
+  plots_loge = cut(plots_plan, depth: 2)
+  sketch fils_plan on xy(80.1) { c = rect(10.8, 5.2, center: [0, -17.1]) }
+  fils = cut(fils_plan, depth: 20)
+  // Trappe vissée par-dessous.
+  sketch feuillure_plan on semelle.bottom { c = rect(142.6, 25, center: [0, 13.5]) }
+  feuillure = cut(feuillure_plan, depth: 2.4)
+  sketch vis_trappe_plan on xy(36) { v = repeat(circle(d: 2.6), at: [[-66.5, -6.5], [66.5, -6.5], [-66.5, -20.5], [66.5, -20.5]]) }
+  vis_trappe = cut(vis_trappe_plan, depth: 12)
+  frame plots = place(origin: [0, -17.1, 79.7], z: [0, 0, 1], x: [1, 0, 0])
+  frame jack = place(origin: [-50, -36, 48], z: [0, -1, 0], x: [1, 0, 0])
+  frame fusible = place(origin: [50, -36, 48], z: [0, -1, 0], x: [1, 0, 0])
+  frame trappe = place(origin: [0, -13.5, 24.1], z: [0, 0, -1], x: [1, 0, 0])
   frame print_bed = place(semelle.bottom, at: [0, 13])
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame axe_a = place(origin: [0, -36, 66.1], z: [0, -1, 0], x: [0, 0, -1])

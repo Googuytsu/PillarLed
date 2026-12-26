@@ -1,0 +1,17 @@
+partdown 2
+part "Embase DC 24 V" {
+  material "ABS"
+  mass 6 g
+  color "#2b2b2e"
+  bought
+  designation "Embase DC 5,5 x 2,1 mm à visser, 5 A, 24 V"
+  sketch bride_plan on xy { b = circle(d: 14) - circle(d: 5.6) }
+  bride = extrude(bride_plan, 2)
+  sketch corps_plan on xy { b = circle(d: 11) - circle(d: 5.6) }
+  corps = extrude(corps_plan, 16, down: true)
+  sketch broche_plan on xy(-16) { b = circle(d: 2.1) }
+  broche = extrude(broche_plan, 15)
+  sketch fond_plan on xy(-15) { b = circle(d: 10) }
+  fond = extrude(fond_plan, 1.5, down: true)
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

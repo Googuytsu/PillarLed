@@ -22,6 +22,49 @@ part "Cadre arrière" {
   // Verrou : une lame souple, une griffe et un bouton à pousser vers le côté.
   sketch verrou_plan on xz(17.2) { v = polygon([[48.00, 37.00], [48.00, 38.50], [48.00, 52.00], [48.00, 66.30], [46.00, 68.30], [46.00, 70.00], [48.00, 70.00], [48.00, 77.00], [47.20, 77.00], [47.20, 79.90], [49.00, 79.90], [50.00, 78.70], [51.00, 79.90], [52.80, 79.90], [52.80, 77.00], [51.00, 77.00], [51.00, 52.00], [51.00, 38.50], [51.00, 37.00]]) }
   verrou = extrude(verrou_plan, 6.7)
+  // Blocs qui portent les quatre cartes de contact : plots en haut et à droite, broches en bas et à gauche.
+  sketch blocs_plan on xz(9.9) {
+    haut = rect(18, 3.1, center: [0, 75.85])
+    droite = rect(3.1, 23, center: [75.85, -2.5])
+    bas = rect(18, 7.2, center: [0, -73.8])
+    gauche = rect(7.2, 12.8, center: [-73.8, 0])
+  }
+  blocs = extrude(blocs_plan, 14)
+  // why: les cartes de côté ont leurs broches rangées dans la profondeur. Au mur, le module descend de 8 mm : chaque broche reste ainsi dans sa voie et ne touche jamais le plot d'une autre.
+  // Couloir ouvert vers le dos : les broches du voisin de droite y entrent sans toucher, puis montent la rampe.
+  sketch couloir_plan on xz(24.5) { c = polygon([[78.3, -11.5], [78.3, -7.1], [79.9, -4.7], [81, -4.7], [81, -11.5]]) }
+  couloir = cut(couloir_plan, depth: 15.5)
+  // Cartes à plots, posées par l'extérieur. L'appui des broches les pousse contre leur fond.
+  sketch plots_d_plan on xz(23.1) { c = rect(2.9, 7.9, center: [79.55, 0]) }
+  plots_d_loge = cut(plots_d_plan, depth: 14)
+  sketch fils_d_plan on xz(22.5) { c = rect(5, 5.2, center: [75.7, 0]) }
+  fils_d = cut(fils_d_plan, depth: 13.4)
+  sketch plots_h_plan on xz(20.95) { c = rect(13.3, 2.9, center: [0, 79.55]) }
+  plots_h_loge = cut(plots_h_plan, depth: 11.85)
+  sketch fils_h_plan on xz(19.6) { c = rect(10.8, 5, center: [0, 75.7]) }
+  fils_h = cut(fils_h_plan, depth: 10.5)
+  // Cartes à broches, glissées par l'avant dans une rainure.
+  sketch broches_g_plan on xz(23.1) { c = rect(1.75, 7.9, center: [-73.095, 0]) + rect(8, 3.1, center: [-77.9, 0]) }
+  broches_g_loge = cut(broches_g_plan, depth: 14)
+  sketch fils_g_plan on xz(22.5) { c = rect(4, 5.2, center: [-70.3, 0]) }
+  fils_g = cut(fils_g_plan, depth: 13.4)
+  sketch broches_b_plan on xz(20.95) { c = rect(13.3, 1.75, center: [0, -73.095]) }
+  broches_b_loge = cut(broches_b_plan, depth: 11.85)
+  sketch barrette_b_plan on xz(18.65) { c = rect(13, 8, center: [0, -77.9]) }
+  barrette_b = cut(barrette_b_plan, depth: 9.55)
+  sketch fils_b_plan on xz(19.6) { c = rect(10.8, 4, center: [0, -70.3]) }
+  fils_b = cut(fils_b_plan, depth: 10.5)
+  // Deux trous par côté pour le cache.
+  sketch caches_plan on xz(19.6) { t = repeat(rect(4, 4, center: [0, 0]), at: [[-16, 78.9], [16, 78.9], [-16, -78.9], [16, -78.9], [78.9, -16], [78.9, 16], [-78.9, -16], [-78.9, 16]]) }
+  caches = cut(caches_plan, depth: 5)
+  frame plots_d = place(origin: [79.7, -16.6, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame plots_h = place(origin: [0, -17.1, 79.7], z: [0, 0, 1], x: [1, 0, 0])
+  frame broches_g = place(origin: [-73.83, -16.6, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame broches_b = place(origin: [0, -17.1, -73.83], z: [0, 0, -1], x: [1, 0, 0])
+  frame cache_h = place(origin: [0, -17.1, 79.9], z: [0, 0, 1], x: [1, 0, 0])
+  frame cache_b = place(origin: [0, -17.1, -79.9], z: [0, 0, -1], x: [1, 0, 0])
+  frame cache_d = place(origin: [79.9, -17.1, 0], z: [1, 0, 0], x: [0, 0, 1])
+  frame cache_g = place(origin: [-79.9, -17.1, 0], z: [-1, 0, 0], x: [0, 0, 1])
   frame print_bed = place(anneau.end, at: [0, 0])
   frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
